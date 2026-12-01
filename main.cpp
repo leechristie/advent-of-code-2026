@@ -90,10 +90,10 @@ int main()
     auto [part1, part2] = solve();
 
     std::cout << "Part 1: " << part1 << std::endl;
-    assert(186276 == part1 || 51261734 == part1);
+    assert(51261734 == part1);
 
     std::cout << "Part 2: " << part2 << std::endl;
-    assert(193050 == part2 || 317759715 == part2);
+    assert(317759715 == part2);
     std::cout << "Time Taken: " << std::flush;
 
     std::cout << benchmark(100, 1000) << " μs" << std::endl;

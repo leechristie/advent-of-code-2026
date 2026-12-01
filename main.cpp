@@ -8,29 +8,60 @@
 namespace
 {
 
+    template <typename T,
+              std::size_t N,
+              bool MINIMUM = false>
+    class HiScore
+    {
+        std::size_t m_length {};
+        std::array<T, N> m_keys {};
+        std::array<int, N> m_values {};
+    public:
+        void add(T key, int value)
+        {
+            std::size_t i {0uz};
+            while (i < m_length)
+            {
+                if (MINIMUM)
+                {
+                    if (value < m_values[i])
+                    {
+                        std::swap(key, m_keys[i]);
+                        std::swap(value, m_values[i]);
+                    }
+                }
+                else
+                {
+                    if (value > m_values[i])
+                    {
+                        std::swap(key, m_keys[i]);
+                        std::swap(value, m_values[i]);
+                    }
+                }
+                i++;
+            }
+            if (i < N)
+            {
+                m_keys[i] = key;
+                m_values[i] = value;
+                m_length++;
+            }
+        }
+        [[nodiscard]] int key_product()
+        {
+            int product {1};
+            for (std::size_t i {0uz}; i < m_length; i++)
+            {
+                product *= m_keys[i];
+            }
+            return product;
+        }
+    };
+
     constexpr int NUMBER_LOWER {100};
     constexpr int NUMBER_BOUND {1000};
 
     using Counter = std::array<int, NUMBER_BOUND>;
-
-    int find_common(const Counter& counter, const int ignore1, const int ignore2, const int multiplier)
-    {
-        int common = -1;
-        int count = 0;
-        for (int i = NUMBER_LOWER; i < NUMBER_BOUND; i++)
-        {
-            if (i == ignore1 || i == ignore2)
-            {
-                continue;
-            }
-            if (counter[i] != 0 && (count == 0 || counter[i] * multiplier > count * multiplier))
-            {
-                common = i;
-                count = counter[i];
-            }
-        }
-        return common;
-    }
 
     std::pair<int, int> solve()
     {
@@ -41,15 +72,18 @@ namespace
         {
             counter[number]++;
         }
-        const int most_common = find_common(counter, -1, -1, 1);
-        const int second_most_common = find_common(counter, most_common, -1, 1);
-        const int third_most_common = find_common(counter, most_common, second_most_common, 1);
-        const int least_common = find_common(counter, -1, -1, -1);
-        const int second_least_common = find_common(counter, least_common, -1, -1);
-        const int third_least_common = find_common(counter, least_common, second_least_common, -1);
+        HiScore<int, 3> highest_counts{};
+        HiScore<int, 3, true> lowest_counts{};
+        for (int i = NUMBER_LOWER; i < NUMBER_BOUND; i++)
+        {
+            if (counter[i] != 0)
+            {
+                highest_counts.add(i, counter[i]);
+                lowest_counts.add(i, counter[i]);
+            }
+        }
         return std::pair {
-            most_common * second_most_common * third_most_common,
-            least_common * second_least_common * third_least_common
+            highest_counts.key_product(), lowest_counts.key_product()
         };
     }
 
@@ -66,7 +100,7 @@ namespace
         return static_cast<float>(std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()) / static_cast<float>(samples);
     }
 
-    float benchmark(const int times, const int samples)
+    [[maybe_unused]] float benchmark(const int times, const int samples)
     {
         float best = NAN;
         for (int i = 0; i < times; i++)
@@ -96,6 +130,6 @@ int main()
     assert(317759715 == part2);
     std::cout << "Time Taken: " << std::flush;
 
-    std::cout << benchmark(100, 1000) << " μs" << std::endl;
+    std::cout << benchmark(30, 1000) << " μs" << std::endl;
 
 }

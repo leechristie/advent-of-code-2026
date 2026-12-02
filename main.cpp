@@ -65,6 +65,7 @@ namespace
 
     std::pair<int, int> solve01()
     {
+        // FIXME: error checking
         auto file = std::fstream{"input01.txt"};
         auto counter = Counter{};
         int number;
@@ -113,6 +114,7 @@ namespace
     std::pair<int, int> solve02()
     {
 
+        // FIXME: error checking
         auto file = std::fstream{"input02.txt"};
         auto instructions = std::string{};
 

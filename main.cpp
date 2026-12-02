@@ -22,7 +22,7 @@ namespace
     void benchmark(Benchmarker benchmarker, Util::PuzzleInput& input)
     {
         std::cout << "Time Taken: " << std::flush;
-        std::cout << benchmarker(input, 30, 100) << " μs (exc. disk read)" << std::endl;
+        std::cout << benchmarker(input, 30, 100) << " μs" << std::endl;
     }
 
 }

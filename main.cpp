@@ -5,6 +5,7 @@
 
 #include "day01.hpp"
 #include "day02.hpp"
+#include "util.hpp"
 
 int main()
 {
@@ -30,5 +31,13 @@ int main()
 
     std::cout << "Time Taken: " << std::flush;
     std::cout << Day02::benchmark(30, 100) << " μs" << std::endl;
+
+    std::cout << std::endl;
+    auto input1 = Util::PuzzleInput(1);
+    std::cout << "Day 1 input length = " << input1 << std::endl;
+    std::cout << "    = \"" << input1.view() << "\"";
+    auto input2 = Util::PuzzleInput(2);
+    std::cout << "Day 2 input length = " << input2 << std::endl;
+    std::cout << "    = \"" << input2.view() << "\"";
 
 }

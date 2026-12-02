@@ -7,7 +7,7 @@
 namespace Day02
 {
 
-    std::pair<int, int> solve(Input::PuzzleInput& input);
+    std::pair<int, int> solve(const Input::PuzzleInput& input);
 
     [[maybe_unused]] float benchmark(Input::PuzzleInput& input, int times, int samples);
 

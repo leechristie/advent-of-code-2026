@@ -2,9 +2,12 @@
 #include "util.hpp"
 
 #include <utility>
-#include <fstream>
-#include <iostream>
 #include <chrono>
+
+namespace Input
+{
+    class PuzzleInput;
+}
 
 namespace
 {
@@ -14,36 +17,16 @@ namespace
 
     using Counter = std::array<int, NUMBER_BOUND>;
 
-    // FIXME: improve the benchmarking
-    float benchmark_sample(const int samples)
-    {
-        for (int i = 0; i < 10; i++)
-        {
-            Util::do_not_optimize(Day01::solve());
-        }
-        const auto start = std::chrono::steady_clock::now();
-        for (int i = 0; i < samples; i++)
-        {
-            Util::do_not_optimize(Day01::solve());
-        }
-        const auto end = std::chrono::steady_clock::now();
-        return static_cast<float>(std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()) / static_cast<float>(samples);
-    }
-
 }
 
-// FIXME: change Day 1 to split out the disk read
 namespace Day01
 {
 
-    std::pair<int, int> solve()
+    std::pair<int, int> solve(Input::PuzzleInput& input)
     {
 
-        // FIXME: error checking
-        auto file = std::fstream{"input01.txt"};
         auto counter = Counter{};
-        int number;
-        while (file >> number)
+        while (const int number = input.read_int('\n', 0))
         {
             counter[number]++;
         }
@@ -61,19 +44,6 @@ namespace Day01
             highest_counts.key_product(), lowest_counts.key_product()
         };
 
-    }
-
-    [[maybe_unused]] float benchmark(const int times, const int samples)
-    {
-        float best = NAN;
-        for (int i = 0; i < times; i++)
-        {
-            if (const float time = benchmark_sample(samples); !(time > best))
-            {
-                best = time;
-            }
-        }
-        return best;
     }
 
 }

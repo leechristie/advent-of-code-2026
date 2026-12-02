@@ -9,4 +9,6 @@ add_executable(advent_of_code_2026 main.cpp
         day02.cpp
         day02.hpp
         util.hpp
-        input.hpp)
+        input.hpp
+        benchmark.hpp
+        solve.hpp)

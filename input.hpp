@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <iostream>
 #include <ostream>
 #include <sstream>
 
@@ -11,12 +12,14 @@ namespace Input
     {
 
         std::string m_input;
+        std::size_t m_pointer;
 
     public:
 
         explicit PuzzleInput(std::string&& input)
         {
             m_input = std::move(input);
+            m_pointer = 0;
         }
 
         explicit PuzzleInput(const int day)
@@ -43,6 +46,32 @@ namespace Input
                 throw std::runtime_error("unable to read correct number of chars");
             }
             std::fclose(file);
+            m_pointer = 0;
+        }
+
+        int read_int(const char term, const int sentinal)
+        {
+            int rv = 0;
+            bool read_digit = false;
+            while (true) {
+                const char current = m_input[m_pointer];
+                m_pointer++;
+                if (current == term || current == '\0')
+                {
+                    break;
+                }
+                rv *= 10;
+                rv += current - '0';
+                read_digit = true;
+            }
+
+            return read_digit ? rv : sentinal;
+
+        }
+
+        void reset()
+        {
+            m_pointer = 0uz;
         }
 
         [[nodiscard]] std::size_t size() const

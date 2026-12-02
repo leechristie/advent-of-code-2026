@@ -9,9 +9,22 @@
 namespace Util
 {
 
+    // magic to replace with benchmarking framework later
+    template <typename T>
+    void do_not_optimize(T& value) {
+        if constexpr (std::is_trivially_copyable_v<T> && sizeof(T) <= sizeof(void*)) {
+            asm volatile("" : "+r,m"(value) : : "memory");
+        } else {
+            asm volatile("" : : "r,m"(&value) : "memory");
+        }
+    }
     template <typename T>
     void do_not_optimize(const T& value) {
-        asm volatile("" : : "r,m"(value) : "memory");
+        if constexpr (std::is_trivially_copyable_v<T> && sizeof(T) <= sizeof(void*)) {
+            asm volatile("" : : "r,m"(value) : "memory");
+        } else {
+            asm volatile("" : : "r,m"(&value) : "memory");
+        }
     }
 
     template <typename T, std::size_t N, bool MINIMUM = false>

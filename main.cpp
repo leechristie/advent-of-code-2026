@@ -19,7 +19,7 @@ namespace
     public:
         void add(T key, int value)
         {
-            std::size_t i {0uz};
+            std::size_t i {};
             while (i < m_length)
             {
                 if (MINIMUM)
@@ -63,7 +63,7 @@ namespace
 
     using Counter = std::array<int, NUMBER_BOUND>;
 
-    std::pair<int, int> solve()
+    std::pair<int, int> solve01()
     {
         auto file = std::fstream{"input01.txt"};
         auto counter = Counter{};
@@ -87,14 +87,83 @@ namespace
         };
     }
 
+    int calc_remainder(const char instruction)
+    {
+        switch (instruction)
+        {
+        case 'r':
+            return 0;
+        case 'o':
+            return 1;
+        case 'y':
+            return 2;
+        case 'g':
+            return 3;
+        case 'b':
+            return 4;
+        case 'v':
+            return 5;
+        default:
+            assert(false);
+            return 0;
+        }
+    }
+
+    // FIXME: split days to separate file
+    std::pair<int, int> solve02()
+    {
+
+        auto file = std::fstream{"input02.txt"};
+        auto instructions = std::string{};
+
+        std::array<int, 6> counts_of_instructions {};
+
+        file >> instructions;
+        int part1 {};
+        for (const char& c: instructions)
+        {
+            const int remainder = calc_remainder(c);
+            counts_of_instructions[remainder]++;
+            do
+            {
+                part1++;
+            } while (part1 % 6 != remainder);
+        }
+
+        int part2 {};
+        for (const int remainder: {0, 5, 4, 3, 2, 1})
+        {
+            if (const int count = counts_of_instructions[remainder]; count > 0)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    do
+                    {
+                        part2++;
+                        // FIXME: faster using jump by multiples
+                    } while (part2 % 6 != remainder);
+                }
+            }
+        }
+
+        return {part1, part2};
+
+    }
+
+    // FIXME: improve the benchmarking
     float benchmark_sample(const int samples)
     {
         const auto start = std::chrono::system_clock::now();
+        [[maybe_unused]] volatile int sink_second;
+        [[maybe_unused]] volatile int sink_first;
         for (int i = 0; i < samples; i++)
         {
-            auto [first, second] = solve();
-            [[maybe_unused]] volatile int sink_second = first;
-            [[maybe_unused]] volatile int sink_first = second;
+            auto temp = solve01();
+            sink_second = temp.first;
+            sink_first = temp.second;
+            temp = solve02();
+            sink_second = temp.first;
+            sink_first = temp.second;
         }
         const auto end = std::chrono::system_clock::now();
         return static_cast<float>(std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()) / static_cast<float>(samples);
@@ -119,17 +188,28 @@ int main()
 {
 
     std::cout << "Advent of Code 2026" << std::endl;
-    std::cout << "Day 1 - Dusty Shed" << std::endl;
 
-    auto [part1, part2] = solve();
+    std::cout << std::endl << "Day 1 - Dusty Shed" << std::endl;
 
-    std::cout << "Part 1: " << part1 << std::endl;
-    assert(51261734 == part1);
+    auto [day1part1, day1part2] = solve01();
 
-    std::cout << "Part 2: " << part2 << std::endl;
-    assert(317759715 == part2);
-    std::cout << "Time Taken: " << std::flush;
+    std::cout << "Part 1: " << day1part1 << std::endl;
+    assert(51261734 == day1part1);
 
-    std::cout << benchmark(30, 1000) << " μs" << std::endl;
+    std::cout << "Part 2: " << day1part2 << std::endl;
+    assert(317759715 == day1part2);
+
+    std::cout << std::endl << "Day 2 - Fulminating Farmland" << std::endl;
+
+    auto [day2part1, day2part2] = solve02();
+
+    std::cout << "Part 1: " << day2part1 << std::endl;
+    assert(3625 == day2part1);
+
+    std::cout << "Part 2: " << day2part2 << std::endl;
+    assert(6007 == day2part2);
+
+    std::cout << std::endl << "Time Taken: " << std::flush;
+    std::cout << benchmark(30, 100) << " μs" << std::endl;
 
 }

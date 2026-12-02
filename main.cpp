@@ -151,7 +151,7 @@ namespace
     }
 
     // FIXME: improve the benchmarking
-    float benchmark_sample(const int samples)
+    float benchmark1_sample(const int samples)
     {
         const auto start = std::chrono::steady_clock::now();
         [[maybe_unused]] volatile int sink_second;
@@ -161,7 +161,20 @@ namespace
             auto temp = solve01();
             sink_second = temp.first;
             sink_first = temp.second;
-            temp = solve02();
+        }
+        const auto end = std::chrono::steady_clock::now();
+        return static_cast<float>(std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()) / static_cast<float>(samples);
+    }
+
+    // FIXME: improve the benchmarking
+    float benchmark2_sample(const int samples)
+    {
+        const auto start = std::chrono::steady_clock::now();
+        [[maybe_unused]] volatile int sink_second;
+        [[maybe_unused]] volatile int sink_first;
+        for (int i = 0; i < samples; i++)
+        {
+            auto temp = solve02();
             sink_second = temp.first;
             sink_first = temp.second;
         }
@@ -169,12 +182,25 @@ namespace
         return static_cast<float>(std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()) / static_cast<float>(samples);
     }
 
-    [[maybe_unused]] float benchmark(const int times, const int samples)
+    [[maybe_unused]] float benchmark1(const int times, const int samples)
     {
         float best = NAN;
         for (int i = 0; i < times; i++)
         {
-            if (const float time = benchmark_sample(samples); !(time > best))
+            if (const float time = benchmark1_sample(samples); !(time > best))
+            {
+                best = time;
+            }
+        }
+        return best;
+    }
+
+    [[maybe_unused]] float benchmark2(const int times, const int samples)
+    {
+        float best = NAN;
+        for (int i = 0; i < times; i++)
+        {
+            if (const float time = benchmark2_sample(samples); !(time > best))
             {
                 best = time;
             }
@@ -190,26 +216,23 @@ int main()
     std::cout << "Advent of Code 2026" << std::endl;
 
     std::cout << std::endl << "Day 1 - Dusty Shed" << std::endl;
-
     auto [day1part1, day1part2] = solve01();
-
     std::cout << "Part 1: " << day1part1 << std::endl;
     assert(51261734 == day1part1);
-
     std::cout << "Part 2: " << day1part2 << std::endl;
     assert(317759715 == day1part2);
 
+    std::cout << "Time Taken: " << std::flush;
+    std::cout << benchmark1(30, 100) << " μs" << std::endl;
+
     std::cout << std::endl << "Day 2 - Fulminating Farmland" << std::endl;
-
     auto [day2part1, day2part2] = solve02();
-
     std::cout << "Part 1: " << day2part1 << std::endl;
     assert(3625 == day2part1);
-
     std::cout << "Part 2: " << day2part2 << std::endl;
     assert(6007 == day2part2);
 
-    std::cout << std::endl << "Time Taken: " << std::flush;
-    std::cout << benchmark(30, 100) << " μs" << std::endl;
+    std::cout << "Time Taken: " << std::flush;
+    std::cout << benchmark2(30, 100) << " μs" << std::endl;
 
 }

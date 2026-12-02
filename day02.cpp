@@ -32,14 +32,14 @@ namespace
     }
 
     // FIXME: improve the benchmarking
-    float benchmark_sample(const int samples)
+    float benchmark_sample(Util::PuzzleInput& input, const int samples)
     {
         const auto start = std::chrono::steady_clock::now();
         [[maybe_unused]] volatile int sink_second;
         [[maybe_unused]] volatile int sink_first;
         for (int i = 0; i < samples; i++)
         {
-            auto temp = Day02::solve();
+            auto temp = Day02::solve(input);
             sink_second = temp.first;
             sink_first = temp.second;
         }
@@ -52,19 +52,20 @@ namespace
 namespace Day02
 {
 
-    std::pair<int, int> solve()
+    std::pair<int, int> solve(Util::PuzzleInput& input)
     {
 
-        // FIXME: error checking
-        auto file = std::fstream{"input02.txt"};
-        auto instructions = std::string{};
+        auto instructions = input.view();
 
         std::array<int, 6> counts_of_instructions {};
 
-        file >> instructions;
         int part1 {};
         for (const char& c: instructions)
         {
+            if (c == '\n')
+            {
+                break;
+            }
             const int remainder = calc_remainder(c);
             counts_of_instructions[remainder]++;
             do
@@ -93,12 +94,12 @@ namespace Day02
 
     }
 
-    [[maybe_unused]] float benchmark(const int times, const int samples)
+    [[maybe_unused]] float benchmark(Util::PuzzleInput& input, const int times, const int samples)
     {
         float best = NAN;
         for (int i = 0; i < times; i++)
         {
-            if (const float time = benchmark_sample(samples); !(time > best))
+            if (const float time = benchmark_sample(input, samples); !(time > best))
             {
                 best = time;
             }

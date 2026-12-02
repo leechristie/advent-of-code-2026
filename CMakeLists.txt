@@ -8,4 +8,5 @@ add_executable(advent_of_code_2026 main.cpp
         day01.hpp
         day02.cpp
         day02.hpp
-        util.hpp)
+        util.hpp
+        input.hpp)

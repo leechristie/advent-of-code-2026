@@ -2,9 +2,11 @@
 
 #include <utility>
 #include <fstream>
-#include <iostream>
 #include <chrono>
 #include <cassert>
+
+#include "util.hpp"
+#include "input.hpp"
 
 namespace
 {
@@ -32,16 +34,18 @@ namespace
     }
 
     // FIXME: improve the benchmarking
-    float benchmark_sample(Util::PuzzleInput& input, const int samples)
+    float benchmark_sample(Input::PuzzleInput& input, const int samples)
     {
+        for (int i = 0; i < 10; i++)
+        {
+            Util::do_not_optimize(input);
+            Util::do_not_optimize(Day02::solve(input));
+        }
         const auto start = std::chrono::steady_clock::now();
-        [[maybe_unused]] volatile int sink_second;
-        [[maybe_unused]] volatile int sink_first;
         for (int i = 0; i < samples; i++)
         {
-            auto temp = Day02::solve(input);
-            sink_second = temp.first;
-            sink_first = temp.second;
+            Util::do_not_optimize(input);
+            Util::do_not_optimize(Day02::solve(input));
         }
         const auto end = std::chrono::steady_clock::now();
         return static_cast<float>(std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()) / static_cast<float>(samples);
@@ -52,15 +56,13 @@ namespace
 namespace Day02
 {
 
-    std::pair<int, int> solve(Util::PuzzleInput& input)
+    std::pair<int, int> solve(Input::PuzzleInput& input)
     {
-
-        auto instructions = input.view();
 
         std::array<int, 6> counts_of_instructions {};
 
         int part1 {};
-        for (const char& c: instructions)
+        for (const char& c: input.view())
         {
             if (c == '\n')
             {
@@ -94,7 +96,7 @@ namespace Day02
 
     }
 
-    [[maybe_unused]] float benchmark(Util::PuzzleInput& input, const int times, const int samples)
+    [[maybe_unused]] float benchmark(Input::PuzzleInput& input, const int times, const int samples)
     {
         float best = NAN;
         for (int i = 0; i < times; i++)

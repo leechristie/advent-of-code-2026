@@ -17,14 +17,14 @@ namespace
     // FIXME: improve the benchmarking
     float benchmark_sample(const int samples)
     {
+        for (int i = 0; i < 10; i++)
+        {
+            Util::do_not_optimize(Day01::solve());
+        }
         const auto start = std::chrono::steady_clock::now();
-        [[maybe_unused]] volatile int sink_second;
-        [[maybe_unused]] volatile int sink_first;
         for (int i = 0; i < samples; i++)
         {
-            auto temp = Day01::solve();
-            sink_second = temp.first;
-            sink_first = temp.second;
+            Util::do_not_optimize(Day01::solve());
         }
         const auto end = std::chrono::steady_clock::now();
         return static_cast<float>(std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()) / static_cast<float>(samples);

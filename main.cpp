@@ -9,7 +9,7 @@ namespace
 {
 
     template <typename Solver>
-    void solve(Solver solver, Util::PuzzleInput& input)
+    void solve(Solver solver, Input::PuzzleInput& input)
     {
         auto [day2part1, day2part2] = solver(input);
         std::cout << "Part 1: " << day2part1 << std::endl;
@@ -19,10 +19,10 @@ namespace
     }
 
     template <typename Benchmarker>
-    void benchmark(Benchmarker benchmarker, Util::PuzzleInput& input)
+    void benchmark(Benchmarker benchmarker, Input::PuzzleInput& input)
     {
         std::cout << "Time Taken: " << std::flush;
-        std::cout << benchmarker(input, 30, 100) << " μs" << std::endl;
+        std::cout << benchmarker(input, 100, 10000) << " μs" << std::endl;
     }
 
 }
@@ -42,7 +42,7 @@ int main()
     std::cout << Day01::benchmark(30, 100) << " μs (inc. disk read)" << std::endl;
 
     std::cout << std::endl << "Day 2 - Fulminating Farmland" << std::endl;
-    auto input2 = Util::PuzzleInput(2);
+    auto input2 = Input::PuzzleInput(2);
     solve(Day02::solve, input2);
     benchmark(Day02::benchmark, input2);
 

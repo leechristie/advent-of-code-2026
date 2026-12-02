@@ -2,13 +2,13 @@
 
 #include <utility>
 
-#include "util.hpp"
+#include "input.hpp"
 
 namespace Day02
 {
 
-    std::pair<int, int> solve(Util::PuzzleInput& input);
+    std::pair<int, int> solve(Input::PuzzleInput& input);
 
-    [[maybe_unused]] float benchmark(Util::PuzzleInput& input, int times, int samples);
+    [[maybe_unused]] float benchmark(Input::PuzzleInput& input, int times, int samples);
 
 }

@@ -3,4 +3,9 @@ project(advent_of_code_2026)
 
 set(CMAKE_CXX_STANDARD 23)
 
-add_executable(advent_of_code_2026 main.cpp)
+add_executable(advent_of_code_2026 main.cpp
+        day01.cpp
+        day01.hpp
+        day02.cpp
+        day02.hpp
+        util.hpp)

@@ -40,8 +40,8 @@ namespace Input
             {
                 throw std::runtime_error("unable to open file");
             }
-            const std::size_t chars_read = fread(&m_input[0], sizeof(char), size, file);
-            if (chars_read != size)
+            if (const std::size_t chars_read = fread(&m_input[0], sizeof(char), size, file);
+                chars_read != size)
             {
                 throw std::runtime_error("unable to read correct number of chars");
             }

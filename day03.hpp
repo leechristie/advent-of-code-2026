@@ -5,6 +5,6 @@
 namespace Day03
 {
 
-    void solve(const Input::PuzzleInput& input);
+    std::pair<int, int> solve(const Input::PuzzleInput& input);
 
 }

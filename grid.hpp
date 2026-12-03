@@ -53,6 +53,15 @@ namespace Grid2D
             return result;
         }
 
+        [[nodiscard]] bool at_or_default(const int y, const int x, const bool value) const
+        {
+            if (y < 0 || x < 0 || static_cast<std::size_t>(y) >= m_height || static_cast<std::size_t>(x) >= m_width)
+            {
+                return value;
+            }
+            return at(static_cast<std::size_t>(y), static_cast<std::size_t>(x));
+        }
+
         Grid(const std::size_t height, const std::size_t width)
         {
             m_height = height;

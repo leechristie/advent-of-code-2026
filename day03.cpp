@@ -2,6 +2,7 @@
 
 #include "grid.hpp"
 #include "input.hpp"
+#include "solve.hpp"
 
 namespace
 {
@@ -28,111 +29,86 @@ namespace
         return rv;
     }
 
-    Grid2D::Grid<std::size_t> compute_south_neighbour_x_lookup(const Grid2D::Grid<bool>& grid)
-    {
-        const std::size_t height = grid.height();
-        const std::size_t width = grid.width();
-        auto rv = Grid2D::Grid<std::size_t>(height, width);
-        for (std::size_t x{}; x < width; x++)
-        {
-            auto south_neighbour_y = NO_NEIGHBOUR;
-            for (std::size_t y = grid.height() - 1uz; y < grid.height(); y--)
-            {
-                rv.set(y, x, south_neighbour_y);
-                if (grid.at(y, x)) south_neighbour_y = y;
-            }
-        }
-        return rv;
-    }
-
-    std::pair<int, int> find_rectangles(
+    int find_aligned_squares(
         const Grid2D::Grid<bool>& grid,
         const Grid2D::Grid<std::size_t>& east_neighbour_x_lookup,
-        const Grid2D::Grid<std::size_t>& south_neighbour_y_lookup,
         std::size_t y,
         std::size_t x)
     {
         int squares{};
-        int rects{};
         for (std::size_t east_x = east_neighbour_x_lookup.at(y, x); east_x != NO_NEIGHBOUR; east_x = east_neighbour_x_lookup.at(y, east_x))
         {
-            for (std::size_t south_y = south_neighbour_y_lookup.at(y, x); south_y != NO_NEIGHBOUR; south_y = south_neighbour_y_lookup.at(south_y, x))
+            const std::size_t width = east_x - x;
+            const std::size_t south_y = y + width;
+            if (south_y <= grid.height())
             {
-                const bool is_rect = grid.at(south_y, east_x);
-                [[maybe_unused]] bool is_square = false;
-                if (is_rect)
+                const bool is_square = grid.at(south_y, x) && grid.at(south_y, east_x);
+                if (is_square)
                 {
-                    rects++;
-                    is_square = south_y - y == east_x - x;
-                    if (is_square)
-                    {
-                        squares++;
-                    }
+                    squares++;
                 }
-                // if (is_rect) {
-                    // std::cout << "    SW (y=" << south_y << ", x=" << x << ") / NE (y=" << y << ", x=" << east_x << ") rect?" << (is_rect ? "true" : "false") << " square?" << (is_square? "true" : "false") << std::endl;
-                // }
             }
         }
-        return {squares, rects};
+        return squares;
     }
 
+    void rotate_clockwise(int& dy, int& dx)
+    {
+        const int temp_dy = dy;
+        dy = dx;
+        dx = - temp_dy;
+    }
 
 }
 
 namespace Day03
 {
 
-    void solve(const Input::PuzzleInput& input)
+    std::pair<int, int> solve(const Input::PuzzleInput& input)
     {
 
-        // load the grid from the input
         auto grid = Grid2D::Grid<bool>(input, GRID_INPUT_PATTERN);
-        const std::size_t height = grid.height();
-        const std::size_t width = grid.width();
 
-        // print all the things
-        std::cout << "height = " << height << std::endl;
-        std::cout << "width = " << width << std::endl;
-        // std::cout << "grid (raw):" << std::endl;
-        // std::cout << grid;
-        std::cout << "grid (via GridPrinter):" << std::endl;
-        const auto printer = Grid2D::GridPrinter(&grid, GRID_INPUT_PATTERN, ' ');
-        std::cout << printer;
-
-        // find the neighbour x-coordinates
         auto east_neighbour_x_lookup = compute_east_neighbour_x_lookup(grid);
-        auto south_neighbour_x_lookup = compute_south_neighbour_x_lookup(grid);
-
-        // print all the things
-        // const auto east_printer = Grid2D::GridPrinter(&east_neighbour_x_lookup, "0123456789", '.');
-        // std::cout << "east_neighbour_x_lookup (raw):" << std::endl;
-        // std::cout << east_printer;
-        // const auto south_printer = Grid2D::GridPrinter(&south_neighbour_x_lookup, "0123456789", '.');
-        // std::cout << "south_neighbour_x_lookup (raw):" << std::endl;
-        // std::cout << south_printer;
-
-        // get the positions of all the trees
-        auto all_trees = grid.find_all(TREE);
-
-        // check for rectangles
-        int num_squares{};
-        [[maybe_unused]] int num_rects{};
-        for (const auto& position: all_trees)
+        int part1{};
+        auto trees = grid.find_all(TREE);
+        for (const auto& position: trees)
         {
             const auto [y, x] = position;
-            // std::cout << "considering north-west tree at location (y=" << y << ", x=" << x << ") ..." << std::endl;
-            auto [squares, rects] = find_rectangles(grid, east_neighbour_x_lookup, south_neighbour_x_lookup, y, x);
-            num_squares += squares;
-            num_rects += rects;
-            // std::cout << "found " << squares << " squares with this north-west tree." << std::endl;
-            // std::cout << "found " << rects << " rectangles with this north-west tree." << std::endl;
-            // std::cout << std::endl;
+            part1 += find_aligned_squares(grid, east_neighbour_x_lookup, y, x);
         }
-        // std::cout << std::endl << "total squares = " << num_squares << std::endl;
-        // std::cout << std::endl << "total rects = " << num_rects << std::endl;
 
-        std::cout << "Part 1: " << num_squares << std::endl;
+        int part2 {part1};
+        for (const auto& position1: trees)
+        {
+            const int y1 = static_cast<int>(position1.first);
+            const int x1 = static_cast<int>(position1.second);
+            for (const auto& position2: trees)
+            {
+                const int y2 = static_cast<int>(position2.first);
+                const int x2 = static_cast<int>(position2.second);
+                if (x2 > x1 && y2 > y1)
+                {
+                    int dy = y2 - y1;
+                    int dx = x2 - x1;
+                    rotate_clockwise(dy, dx);
+                    const int y3 = y2 + dy;
+                    const int x3 = x2 + dx;
+                    if (grid.at_or_default(y3, x3, false))
+                    {
+                        rotate_clockwise(dy, dx);
+                        const int y4 = y3 + dy;
+                        const int x4 = x3 + dx;
+                        if (grid.at_or_default(y4, x4, false))
+                        {
+                            part2++;
+                        }
+                    }
+                }
+            }
+        }
+
+        return {part1, part2};
 
     }
 

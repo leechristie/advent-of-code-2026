@@ -7,6 +7,7 @@
 #include "day01.hpp"
 #include "day02.hpp"
 #include "day03.hpp"
+#include "day04.hpp"
 
 int main()
 {
@@ -24,5 +25,9 @@ int main()
     std::cout << std::endl << "Day 3 - Foggy Forest" << std::endl;
     auto input3 = Input::PuzzleInput(3);
     Solve::solve(Day03::solve, input3, 309, 1321);
+
+    std::cout << std::endl << "Day 4 - Perilous Pier" << std::endl;
+    auto input4 = Input::PuzzleInput(4);
+    Solve::solve(Day04::solve, input4, 8005);
 
 }

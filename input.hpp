@@ -12,14 +12,14 @@ namespace Input
     {
 
         std::string m_input;
-        std::size_t m_pointer;
+        std::string::const_iterator m_iter;
 
     public:
 
         explicit PuzzleInput(std::string&& input)
         {
             m_input = std::move(input);
-            m_pointer = 0;
+            m_iter = m_input.cbegin();
         }
 
         explicit PuzzleInput(const int day)
@@ -46,7 +46,7 @@ namespace Input
                 throw std::runtime_error("unable to read correct number of chars");
             }
             std::fclose(file);
-            m_pointer = 0;
+            m_iter = m_input.cbegin();
         }
 
         int read_int(const char term, const int sentinal)
@@ -54,8 +54,8 @@ namespace Input
             int rv = 0;
             bool read_digit = false;
             while (true) {
-                const char current = m_input[m_pointer];
-                m_pointer++;
+                const char current = *m_iter;
+                ++m_iter;
                 if (current == term || current == '\0')
                 {
                     break;
@@ -71,7 +71,7 @@ namespace Input
 
         void reset()
         {
-            m_pointer = 0uz;
+            m_iter = m_input.cbegin();
         }
 
         [[nodiscard]] std::size_t size() const
@@ -87,6 +87,22 @@ namespace Input
         friend std::ostream& operator<<(std::ostream& os, const PuzzleInput& input)
         {
             return os << input.m_input;
+        }
+
+        std::optional<std::string_view> next_line()
+        {
+            const auto begin = m_iter;
+            while (m_iter != m_input.cend())
+            {
+                if (*m_iter == '\n')
+                {
+                     const auto end = m_iter;
+                     ++m_iter;
+                     return std::string_view(begin, end);
+                }
+                ++m_iter;
+            }
+            return std::nullopt;
         }
 
     };

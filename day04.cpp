@@ -1,6 +1,7 @@
 #include "day04.hpp"
 
 #include <utility>
+#include <vector>
 
 #include "input.hpp"
 #include "solve.hpp"
@@ -13,7 +14,7 @@ namespace
     class BarcodeBuffer
     {
 
-        [[maybe_unused]] std::array<char, MAX_LINE_LENGTH> m_data {};
+        [[maybe_unused]] std::vector<char> m_data {};
 
         bool try_wrap(const std::string_view& barcode, const std::size_t width)
         {
@@ -49,9 +50,10 @@ namespace
 
     public:
 
-        BarcodeBuffer()
+        BarcodeBuffer(const std::size_t max_length)
         {
-            reset(MAX_LINE_LENGTH);
+            m_data.resize(max_length);
+            reset(max_length);
         }
 
         std::size_t try_wrap(const std::string_view& barcode)
@@ -80,17 +82,20 @@ namespace Day04
     std::pair<int, int> solve(Input::PuzzleInput& input)
     {
 
-        BarcodeBuffer buffer{};
-
+        BarcodeBuffer buffer {MAX_LINE_LENGTH};
         int part1 {};
         for (auto line = input.next_line(); line.has_value(); line = input.next_line())
         {
             const auto& value = line.value();
-            std::size_t minimum_length = buffer.try_wrap(value);
+            const std::size_t minimum_length = buffer.try_wrap(value);
             part1 += static_cast<int>(minimum_length);
         }
 
-        return {part1, Solve::UNSOLVED};
+        const std::string without_line_breaks = input.create_new_string_without_line_breaks();
+        BarcodeBuffer large_buffer {without_line_breaks.length()};
+        int part2 = static_cast<int>(large_buffer.try_wrap(without_line_breaks));
+
+        return {part1, part2};
 
     }
 

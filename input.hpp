@@ -105,6 +105,20 @@ namespace Input
             return std::nullopt;
         }
 
+        [[nodiscard]] std::string create_new_string_without_line_breaks() const
+        {
+            std::string rv {};
+            rv.reserve(m_input.length());
+            for (const char& c: m_input)
+            {
+                if (c != '\n')
+                {
+                    rv += c;
+                }
+            }
+            return rv;
+        }
+
     };
 
 }

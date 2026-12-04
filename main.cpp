@@ -28,6 +28,6 @@ int main()
 
     std::cout << std::endl << "Day 4 - Perilous Pier" << std::endl;
     auto input4 = Input::PuzzleInput(4);
-    Solve::solve(Day04::solve, input4, 8005);
+    Solve::solve(Day04::solve, input4, 8005, 1965);
 
 }

@@ -1,5 +1,6 @@
 #include "day05.hpp"
 
+#include <cassert>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -10,7 +11,7 @@
 namespace
 {
 
-    using value_t = std::uint16_t;
+    using value_t = std::uint32_t;
     using instruction_t = std::uint8_t;
 
     instruction_t parse_instruction([[maybe_unused]] const std::string_view& instruction_str) {
@@ -68,6 +69,22 @@ namespace
         assert(digit < 10);
         assert(*iter == ']');
         return static_cast<instruction_t>(100) + digit;
+    }
+
+    std::vector<instruction_t> parse_all_buttons(Input::PuzzleInput& input)
+    {
+
+        std::vector<instruction_t> buttons {};
+
+        for (std::optional<std::string_view> token = input.next(' ');
+             token.has_value();
+             token = input.next(' '))
+        {
+            const std::string_view& instruction_str = token.value();
+            const instruction_t instruction = parse_instruction(instruction_str);
+            buttons.push_back(instruction);
+        }
+        return buttons;
     }
 
     value_t press_button(const value_t value,
@@ -143,10 +160,11 @@ namespace
         return value;
     }
 
-    void press_all_buttons(const value_t value,
-                           const std::vector<instruction_t>& buttons,
-                           const int budget,
-                           std::unordered_set<value_t>& seen)
+    void press_all_buttons_with_budget(
+        const value_t value,
+        const std::vector<instruction_t>& buttons,
+        std::unordered_set<value_t>& seen,
+        const int budget)
     {
         seen.insert(value);
         assert(value <= 9999);
@@ -156,22 +174,72 @@ namespace
         }
         for (const instruction_t& button: buttons)
         {
-            press_all_buttons(press_button(value, button), buttons, budget - 1, seen);
+            press_all_buttons_with_budget(press_button(value, button), buttons, seen, budget - 1);
         }
     }
 
-    std::vector<instruction_t> parse_all_buttons(Input::PuzzleInput& input)
+    void press_all_buttons_forever(
+        const std::vector<instruction_t>& buttons,
+        std::unordered_set<value_t>& seen)
     {
-        std::vector<instruction_t> buttons {};
-        for (std::optional<std::string_view> token = input.next(' ');
-             token.has_value();
-             token = input.next(' '))
+
+        std::vector<value_t> frontier {};
+        frontier.push_back(0);
+        seen.insert(0);
+
+        while (!frontier.empty())
         {
-            const std::string_view& instruction_str = token.value();
-            const instruction_t instruction = parse_instruction(instruction_str);
-            buttons.push_back(instruction);
+
+            const value_t current = frontier.back();
+            frontier.pop_back();
+
+            for (const auto& button: buttons)
+            {
+                const value_t next = press_button(current, button);
+                if (next <= 9999)
+                {
+                    if (!seen.contains(next))
+                    {
+                        frontier.push_back(next);
+                        seen.insert(next);
+                    }
+                }
+            }
+
         }
-        return buttons;
+
+    }
+
+    int solve_part1(const std::vector<instruction_t>& buttons)
+    {
+
+        std::unordered_set<value_t> seen {};
+
+        press_all_buttons_with_budget(0, buttons, seen, 3);
+
+        int result {};
+        for (const value_t& value: seen)
+        {
+            result += static_cast<int>(value);
+        }
+        return result;
+
+    }
+
+    int solve_part2(const std::vector<instruction_t>& buttons)
+    {
+
+        std::unordered_set<value_t> seen {};
+
+        press_all_buttons_forever(buttons, seen);
+
+        int result {};
+        for (const value_t& value: seen)
+        {
+            result += static_cast<int>(value);
+        }
+        return result;
+
     }
 
 }
@@ -181,15 +249,14 @@ namespace Day05
 
     std::pair<int, int> solve(Input::PuzzleInput& input)
     {
+
         const auto buttons = parse_all_buttons(input);
-        std::unordered_set<value_t> seen {};
-        press_all_buttons(0, buttons, 3, seen);
-        int part1 {};
-        for (const value_t& value: seen)
-        {
-            part1 += static_cast<int>(value);
-        }
-        return {part1, Solve::UNSOLVED};
+
+        const auto part1 = solve_part1(buttons);
+        const auto part2 = solve_part2(buttons);
+
+        return {part1, part2};
+
     }
 
 }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cassert>
+
 #include "util.hpp"
 #include "input.hpp"
 

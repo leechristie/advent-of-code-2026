@@ -1,7 +1,6 @@
 #pragma once
 
 #include <iostream>
-#include <cassert>
 
 #include "benchmark.hpp"
 #include "input.hpp"

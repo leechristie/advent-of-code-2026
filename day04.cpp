@@ -1,5 +1,6 @@
 #include "day04.hpp"
 
+#include <cassert>
 #include <utility>
 #include <vector>
 
@@ -8,8 +9,6 @@
 
 namespace
 {
-
-    constexpr std::size_t MAX_LINE_LENGTH = 6;
 
     class BarcodeBuffer
     {
@@ -59,7 +58,6 @@ namespace
         std::size_t try_wrap(const std::string_view& barcode)
         {
             const size_t max_width = barcode.length();
-            assert(max_width <= MAX_LINE_LENGTH);
             for (std::size_t width {1uz}; width <= max_width; width++)
             {
                 reset(width);
@@ -82,7 +80,9 @@ namespace Day04
     std::pair<int, int> solve(Input::PuzzleInput& input)
     {
 
-        BarcodeBuffer buffer {MAX_LINE_LENGTH};
+        constexpr std::size_t MAX_LINE_LENGTH_PART1 = 8;
+
+        BarcodeBuffer buffer {MAX_LINE_LENGTH_PART1};
         int part1 {};
         for (auto line = input.next_line(); line.has_value(); line = input.next_line())
         {

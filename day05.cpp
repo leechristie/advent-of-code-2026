@@ -163,29 +163,36 @@ namespace
     void press_all_buttons_with_budget(
         const value_t value,
         const std::vector<instruction_t>& buttons,
-        std::unordered_set<value_t>& seen,
-        const int budget)
+        std::array<bool, 10000>& seen,
+        const int budget,
+        int& sum)
     {
-        seen.insert(value);
         assert(value <= 9999);
+        if (!seen[value])
+        {
+            sum += static_cast<int>(value);
+            seen[value] = true;
+        }
         if (budget == 0)
         {
             return;
         }
         for (const instruction_t& button: buttons)
         {
-            press_all_buttons_with_budget(press_button(value, button), buttons, seen, budget - 1);
+            press_all_buttons_with_budget(press_button(value, button), buttons, seen, budget - 1, sum);
         }
     }
 
-    void press_all_buttons_forever(
+    int press_all_buttons_forever(
         const std::vector<instruction_t>& buttons,
-        std::unordered_set<value_t>& seen)
+        std::array<bool, 10000>& seen)
     {
+
+        int sum {};
 
         std::vector<value_t> frontier {};
         frontier.push_back(0);
-        seen.insert(0);
+        seen[0] = true;
 
         while (!frontier.empty())
         {
@@ -198,30 +205,29 @@ namespace
                 const value_t next = press_button(current, button);
                 if (next <= 9999)
                 {
-                    if (!seen.contains(next))
+                    if (!seen[next])
                     {
                         frontier.push_back(next);
-                        seen.insert(next);
+                        seen[next] = true;
+                        sum += static_cast<int>(next);
                     }
                 }
             }
 
         }
 
+        return sum;
+
     }
 
     int solve_part1(const std::vector<instruction_t>& buttons)
     {
 
-        std::unordered_set<value_t> seen {};
-
-        press_all_buttons_with_budget(0, buttons, seen, 3);
-
+        std::array<bool, 10000> seen {};
         int result {};
-        for (const value_t& value: seen)
-        {
-            result += static_cast<int>(value);
-        }
+
+        press_all_buttons_with_budget(0, buttons, seen, 3, result);
+
         return result;
 
     }
@@ -229,16 +235,9 @@ namespace
     int solve_part2(const std::vector<instruction_t>& buttons)
     {
 
-        std::unordered_set<value_t> seen {};
+        std::array<bool, 10000> seen {};
 
-        press_all_buttons_forever(buttons, seen);
-
-        int result {};
-        for (const value_t& value: seen)
-        {
-            result += static_cast<int>(value);
-        }
-        return result;
+        return press_all_buttons_forever(buttons, seen);
 
     }
 

@@ -1,6 +1,5 @@
 #include "day04.hpp"
 
-#include <cassert>
 #include <utility>
 #include <vector>
 

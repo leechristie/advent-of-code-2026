@@ -26,7 +26,10 @@ namespace Solve
     {
         auto [actual1, actual2] = solver(input);
         std::cout << "Part 1: " << actual1 << std::endl;
-        assert(actual1 == expected1);
+        if (actual1 != expected1)
+        {
+            throw std::runtime_error("incorrect value for part 1");
+        }
         if (actual2 != UNSOLVED)
         {
             std::cout << "Part 2: " << actual2 << std::endl;
@@ -39,9 +42,15 @@ namespace Solve
     {
         auto [actual1, actual2] = solver(input);
         std::cout << "Part 1: " << actual1 << std::endl;
-        assert(actual1 == expected1);
+        if (actual1 != expected1)
+        {
+            throw std::runtime_error("incorrect value for part 1");
+        }
         std::cout << "Part 2: " << actual2 << std::endl;
-        assert(actual2 == expected2);
+        if (actual2 != expected2)
+        {
+            throw std::runtime_error("incorrect value for part 2");
+        }
         Benchmark::benchmark(solver, input, expected1, expected2);
     }
 

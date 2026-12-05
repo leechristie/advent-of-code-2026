@@ -20,6 +20,10 @@ namespace Input
         {
             m_input = std::move(input);
             m_iter = m_input.cbegin();
+            if (m_input.empty() || m_input.cend()[-1] != '\n')
+            {
+                throw std::runtime_error("missing trailing new line character");
+            }
         }
 
         explicit PuzzleInput(const int day)
@@ -47,6 +51,10 @@ namespace Input
             }
             std::fclose(file);
             m_iter = m_input.cbegin();
+            if (m_input.empty() || m_input.cend()[-1] != '\n')
+            {
+                throw std::runtime_error("missing trailing new line character");
+            }
         }
 
         int read_int(const char term, const int sentinal)
@@ -91,14 +99,19 @@ namespace Input
 
         std::optional<std::string_view> next_line()
         {
+            return next('\n');
+        }
+
+        std::optional<std::string_view> next(const char sep)
+        {
             const auto begin = m_iter;
             while (m_iter != m_input.cend())
             {
-                if (*m_iter == '\n')
+                if (*m_iter == sep || *m_iter == '\n')
                 {
-                     const auto end = m_iter;
-                     ++m_iter;
-                     return std::string_view(begin, end);
+                    const auto end = m_iter;
+                    ++m_iter;
+                    return std::string_view(begin, end);
                 }
                 ++m_iter;
             }

@@ -1,7 +1,6 @@
 #include "day05.hpp"
 
 #include <cassert>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -14,7 +13,7 @@ namespace
     using value_t = std::uint32_t;
     using instruction_t = std::uint8_t;
 
-    instruction_t parse_instruction([[maybe_unused]] const std::string_view& instruction_str) {
+    instruction_t parse_instruction(const std::string_view& instruction_str) {
 
         // [0->0] to [9->9] (100 instructions) encode DEC 000 to DEC 099
         // [0] to [9] (10 instructions)        encode DEC 100 to DEC 109
@@ -88,7 +87,7 @@ namespace
     }
 
     value_t press_button(const value_t value,
-                         [[maybe_unused]] const instruction_t instruction)
+                         const instruction_t instruction)
     {
         if (instruction < 100)
         {

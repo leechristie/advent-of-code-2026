@@ -791,7 +791,7 @@ namespace Day06
 
         const auto part2 = all_orrientations(location1, location2, location3, location2026, square_size);
 
-        return {part1, {part2.first, part2.second}};
+        return {part1, {part2.second, part2.first}};
 
     }
 

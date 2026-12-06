@@ -121,15 +121,14 @@ namespace
         return id_set;
     }
 
-    std::size_t count_instructed_wires(const std::vector<Instruction>& instructions, const size_t square_size)
+    std::size_t count_instructed_wires(const std::vector<Instruction>& instructions, [[maybe_unused]] const size_t square_size)
     {
-        const auto expected_wire_count = (square_size - 1) * square_size * 2;
         std::size_t count {};
         for (const Instruction& instruction: instructions)
         {
             count += instruction.wires().size();
         }
-        assert(expected_wire_count == count);
+        assert((square_size - 1) * square_size * 2 == count);
         return count;
     }
 

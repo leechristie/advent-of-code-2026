@@ -153,8 +153,25 @@ namespace
 
     struct Neighbours
     {
+
         std::array<light_t, 4> neighbours {};
         int num_neighbours {};
+
+        [[nodiscard]] bool is_corner() const
+        {
+            return num_neighbours == 2;
+        }
+
+        [[nodiscard]] bool is_edge() const
+        {
+            return num_neighbours == 3;
+        }
+
+        [[nodiscard]] bool is_middle() const
+        {
+            return num_neighbours == 4;
+        }
+
     };
 
     std::vector<bool> generate_light_exists_bool(const std::unordered_set<light_t>& id_unordered_set, const light_t& id_max)
@@ -195,17 +212,16 @@ namespace
         {
             if (light_exists[i])
             {
-                const size_t num_neighbours = light_neighbours[i].num_neighbours;
-                assert(num_neighbours >= 2 && num_neighbours <= 4);
-                if (num_neighbours == 2)
+                assert(light_neighbours[i].num_neighbours >= 2 && light_neighbours[i].num_neighbours <= 4);
+                if (light_neighbours[i].is_corner())
                 {
                     num_corner++;
                 }
-                else if (num_neighbours == 3)
+                else if (light_neighbours[i].is_edge())
                 {
                     num_edge++;
                 }
-                else if (num_neighbours == 4)
+                else if (light_neighbours[i].is_middle())
                 {
                     num_middle++;
                 }
@@ -214,8 +230,89 @@ namespace
         assert (num_corner == 4);
         assert (num_edge == (square_size - 2) * 4);
         assert (num_middle == (square_size - 2) * (square_size - 2));
+        assert (num_corner + num_edge + num_middle == square_size * square_size);
         return {num_corner, num_edge, num_middle};
     }
+
+    light_t find_first_corner(
+        const std::vector<bool>& light_exists,
+        const std::vector<Neighbours>& light_neighbours,
+        const light_t& id_min,
+        const light_t& id_max)
+    {
+        for (auto i = id_min; i <= id_max; i++)
+        {
+            if (light_exists[i])
+            {
+                if (light_neighbours[i].is_corner())
+                {
+                    return i;
+                }
+            }
+        }
+        throw std::runtime_error("did not find any corners");
+    }
+
+    class Grid
+    {
+
+        std::vector<light_t> m_lights {};
+        std::size_t m_square_size;
+        std::vector<bool> m_light_has_been_placed {};
+        light_t m_id_max;
+
+    public:
+
+        explicit Grid(
+            const std::size_t square_size,
+            const light_t id_max)
+        {
+            m_square_size = square_size;
+            m_id_max = id_max;
+            m_lights.resize(m_square_size * m_square_size);
+            m_light_has_been_placed.resize(m_id_max + 1);
+        }
+
+        void insert(
+            const std::size_t y,
+            const std::size_t x,
+            const light_t light)
+        {
+            assert(y < m_square_size && x < m_square_size);
+            const auto index = y * m_square_size + x;
+            if (const auto existing_light = m_lights[index];
+                existing_light != 0 && existing_light != light)
+            {
+                throw std::runtime_error("cannot overwrite light");
+            }
+            m_lights[index] = light;
+            m_light_has_been_placed[light] = true;
+        }
+
+        void insert_all_neighbours(
+            const std::size_t y,
+            const std::size_t x,
+            const std::vector<Neighbours>& neighbours)
+        {
+            assert(y < m_square_size && x < m_square_size);
+            const auto index = y * m_square_size + x;
+            const auto light = m_lights[index];
+            assert(light != 0);
+            assert(m_light_has_been_placed[light]);
+            if (y == 0 && x == 0)
+            {
+                insert(0, 0, light);
+                assert(neighbours[light].is_corner());
+                insert(0, 1, neighbours[light].neighbours[0]);
+                insert(1, 0, neighbours[light].neighbours[1]);
+            }
+            else
+            {
+                throw std::runtime_error("not implemented"); // TODO
+            }
+        }
+
+    };
 
 }
 
@@ -242,7 +339,16 @@ namespace Day06
         std::cout << num_corner << " corner pieces" << std::endl;
         std::cout << num_edge << " edge pieces" << std::endl;
         std::cout << num_middle << " middle pieces" << std::endl;
-        
+
+        const auto first_corner = find_first_corner(light_exists, light_neighbours, id_min, id_max);
+        std::cout << "top-left corner will be " << first_corner << std::endl;
+        std::cout << "right of top-left will be " << light_neighbours[first_corner].neighbours[0] << std::endl;
+        std::cout << "below top-left will be " << light_neighbours[first_corner].neighbours[1] << std::endl;
+
+        auto grid = Grid(square_size, id_max);
+        grid.insert(0, 0, first_corner);
+        grid.insert_all_neighbours(0, 0, light_neighbours);
+
         return {Solve::UNSOLVED, Solve::UNSOLVED};
 
     }

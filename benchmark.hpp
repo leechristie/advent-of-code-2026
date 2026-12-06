@@ -41,8 +41,8 @@ namespace Benchmark
 
     }
 
-    template <typename Solver>
-    float benchmark_sample(Solver solver, Input::PuzzleInput& input, const int samples, [[maybe_unused]] const int expected1, [[maybe_unused]] const int expected2)
+    template <typename Solver, typename Part1, typename Part2>
+    float benchmark_sample(Solver solver, Input::PuzzleInput& input, const int samples, [[maybe_unused]] const Part1 expected1, [[maybe_unused]] const Part2 expected2)
     {
 
         for (int i = 0; i < 10; i++)
@@ -92,8 +92,8 @@ namespace Benchmark
         std::cout << best << " μs" << std::endl;
     }
 
-    template <typename Solver>
-    [[maybe_unused]] void benchmark(Solver solver, Input::PuzzleInput& input, const int expected1, const int expected2)
+    template <typename Solver, typename Part1, typename Part2>
+    [[maybe_unused]] void benchmark(Solver solver, Input::PuzzleInput& input, const Part1 expected1, const Part2 expected2)
     {
         constexpr int times = 10;
         std::cout << "Time Taken: " << std::flush;

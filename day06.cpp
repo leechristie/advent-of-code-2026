@@ -431,99 +431,6 @@ namespace
             }
         }
 
-        [[maybe_unused]] friend std::ostream& operator<<(std::ostream& os, const Grid& grid)
-        {
-            for (std::size_t y {}; y < grid.m_square_size; y++)
-            {
-                if (y)
-                {
-                    os << "\n";
-                }
-                for (std::size_t x {}; x < grid.m_square_size; x++)
-                {
-                    if (x)
-                    {
-                        os << " ";
-                    }
-                    const light_t light = grid.get(y, x);
-                    if (light)
-                    {
-                        if (light < 10) os << " ";
-                        if (light < 100) os << " ";
-                        if (light < 1000) os << " ";
-                        os << light;
-                    } else
-                    {
-                        os << "   .";
-                    }
-                }
-            }
-            return os;
-        }
-
-        [[maybe_unused]] [[nodiscard]] bool DEBUG_wire_exists(const light_t light, const light_t neighbour, const std::vector<Neighbours>& all_neighbour_sets)
-        {
-            assert(light != 0);
-            assert(neighbour != 0);
-            for (const auto n: all_neighbour_sets[light].neighbours)
-            {
-                if (neighbour == n)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        [[maybe_unused]] [[nodiscard]] bool DEBUG_are_connected_ore_one_not_placed(const light_t light1, const light_t light2, const std::vector<Neighbours>& all_neighbour_sets) {
-            if (light1 == 0 || light2 == 0)
-            {
-                return true;
-            }
-            return DEBUG_wire_exists(light1, light2, all_neighbour_sets) && DEBUG_wire_exists(light2, light1, all_neighbour_sets);
-        }
-
-        [[maybe_unused]] void DEBUG_valid_grid(const std::vector<Neighbours>& all_neighbour_sets)
-        {
-            std::size_t checks {};
-            std::cout << "validating grid horizontal wires . . ." << std::endl;
-            for (std::size_t y {}; y < m_square_size; y++)
-            {
-                for (std::size_t x1 {}; x1 < m_square_size - 1; x1++)
-                {
-                    const auto x2 = x1 + 1;
-                    const light_t light1 = get(y, x1);
-                    const light_t light2 = get(y, x2);
-                    if (!DEBUG_are_connected_ore_one_not_placed(light1, light2, all_neighbour_sets))
-                    {
-                        throw std::runtime_error("error");
-                    }
-                    if (light1 != 0 && light2 != 0)
-                    {
-                        checks++;
-                    }
-                }
-            }
-            for (std::size_t y1 {}; y1 < m_square_size - 1; y1++)
-            {
-                for (std::size_t x {}; x < m_square_size; x++)
-                {
-                    const auto y2 = y1 + 1;
-                    const light_t light1 = get(y1, x);
-                    const light_t light2 = get(y2, x);
-                    if (!DEBUG_are_connected_ore_one_not_placed(light1, light2, all_neighbour_sets))
-                    {
-                        throw std::runtime_error("error");
-                    }
-                    if (light1 != 0 && light2 != 0)
-                    {
-                        checks++;
-                    }
-                }
-            }
-            std::cout << "    valid after " << checks << " wired checked!" << std::endl;
-        }
-
         [[nodiscard]] light_t only_unplaced_neighbour(const light_t light, const std::vector<Neighbours>& all_neighbour_sets) const
         {
             const Neighbours& current_light_neighbour_set = all_neighbour_sets[light];
@@ -594,7 +501,7 @@ namespace
             }
         }
 
-        [[nodiscard]] std::pair<int, int> locate(int light) const
+        [[nodiscard]] std::pair<int, int> locate(const int light) const
         {
             for (std::size_t y {0}; y < m_square_size; y++)
             {
@@ -789,9 +696,9 @@ namespace Day06
         auto location3 = grid.locate(3);
         auto location2026 = grid.locate(2026);
 
-        const auto part2 = all_orrientations(location1, location2, location3, location2026, square_size);
+        const auto [part2_y, part2_x] = all_orrientations(location1, location2, location3, location2026, square_size);
 
-        return {part1, {part2.second, part2.first}};
+        return {part1, {part2_x, part2_y}};
 
     }
 

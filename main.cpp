@@ -38,6 +38,8 @@ int main()
 
     std::cout << std::endl << "Day 6 - Day 6: Obscured Airfield" << std::endl;
     auto input6 = Input::PuzzleInput(6);
-    Solve::solve(Day06::solve, input6, 603);
+    const std::pair<int, std::pair<int, int>> day6_answer = Day06::solve(input6);
+    std::cout << "Part 1: " << day6_answer.first << std::endl;
+    std::cout << "Part 2: " << day6_answer.second.second << "," << day6_answer.second.first << std::endl;
 
 }

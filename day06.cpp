@@ -593,14 +593,177 @@ namespace
                 }
             }
         }
+
+        [[nodiscard]] std::pair<int, int> locate(int light) const
+        {
+            for (std::size_t y {0}; y < m_square_size; y++)
+            {
+                for (std::size_t x {0}; x < m_square_size; x++)
+                {
+                    if (get(y, x) == light)
+                    {
+                        return {y, x};
+                    }
+                }
+            }
+            throw std::runtime_error("unable to locate light");
+        }
+
     };
+
+    void transpose(std::pair<int, int>& location)
+    {
+        std::swap(location.first, location.second);
+    }
+
+    void transpose(std::pair<int, int>& location1,
+                   std::pair<int, int>& location2,
+                   std::pair<int, int>& location3,
+                   std::pair<int, int>& location2026)
+    {
+        transpose(location1);
+        transpose(location2);
+        transpose(location3);
+        transpose(location2026);
+    }
+
+    void mirror(std::pair<int, int>& location, const std::size_t square_size)
+    {
+        location.second = static_cast<int>(square_size) - location.second - 1;
+    }
+
+    void mirror(std::pair<int, int>& location1,
+                std::pair<int, int>& location2,
+                std::pair<int, int>& location3,
+                std::pair<int, int>& location2026,
+                const std::size_t square_size)
+    {
+        mirror(location1, square_size);
+        mirror(location2, square_size);
+        mirror(location3, square_size);
+        mirror(location2026, square_size);
+    }
+
+    void flip(std::pair<int, int>& location, const std::size_t square_size)
+    {
+        location.first = static_cast<int>(square_size) - location.first - 1;
+    }
+
+    void flip(std::pair<int, int>& location1,
+              std::pair<int, int>& location2,
+              std::pair<int, int>& location3,
+              std::pair<int, int>& location2026,
+              const std::size_t square_size)
+    {
+        flip(location1, square_size);
+        flip(location2, square_size);
+        flip(location3, square_size);
+        flip(location2026, square_size);
+    }
+
+    std::optional<std::pair<int, int>> correct_orrientation(
+        std::pair<int, int> location1,
+        std::pair<int, int> location2,
+        std::pair<int, int> location3,
+        std::pair<int, int> location2026)
+    {
+        int dy = 30 - location1.first;
+        int dx = 47 - location1.second;
+        location2.first += dy;
+        location2.second += dx;
+        location3.first += dy;
+        location3.second += dx;
+        location2026.first += dy;
+        location2026.second += dx;
+        if (location2 == std::pair{59, 29} && location3 == std::pair{35, 56})
+        {
+            return location2026;
+        }
+        return std::nullopt;
+    }
+
+    std::pair<int, int> all_orrientations(
+        std::pair<int, int>& location1,
+        std::pair<int, int>& location2,
+        std::pair<int, int>& location3,
+        std::pair<int, int>& location2026,
+        const std::size_t square_size)
+    {
+
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+
+        transpose(location1, location2, location3, location2026);
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+        transpose(location1, location2, location3, location2026);
+
+        mirror(location1, location2, location3, location2026, square_size);
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+        mirror(location1, location2, location3, location2026, square_size);
+
+        flip(location1, location2, location3, location2026, square_size);
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+        flip(location1, location2, location3, location2026, square_size);
+
+        transpose(location1, location2, location3, location2026);
+        flip(location1, location2, location3, location2026, square_size);
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+        flip(location1, location2, location3, location2026, square_size);
+        transpose(location1, location2, location3, location2026);
+
+        mirror(location1, location2, location3, location2026, square_size);
+        flip(location1, location2, location3, location2026, square_size);
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+        flip(location1, location2, location3, location2026, square_size);
+        mirror(location1, location2, location3, location2026, square_size);
+
+        transpose(location1, location2, location3, location2026);
+        mirror(location1, location2, location3, location2026, square_size);
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+        mirror(location1, location2, location3, location2026, square_size);
+        transpose(location1, location2, location3, location2026);
+
+        transpose(location1, location2, location3, location2026);
+        mirror(location1, location2, location3, location2026, square_size);
+        flip(location1, location2, location3, location2026, square_size);
+        if (const auto result = correct_orrientation(location1, location2, location3, location2026); result.has_value())
+        {
+            return result.value();
+        }
+        flip(location1, location2, location3, location2026, square_size);
+        mirror(location1, location2, location3, location2026, square_size);
+        transpose(location1, location2, location3, location2026);
+
+        throw std::runtime_error("unable to find correct orrientation");
+
+    }
 
 }
 
 namespace Day06
 {
 
-    std::pair<int, int> solve(Input::PuzzleInput& input)
+    std::pair<int, std::pair<int, int>> solve(Input::PuzzleInput& input)
     {
 
         const auto instructions = parse_instructions(input);
@@ -618,13 +781,17 @@ namespace Day06
         grid.construct_frame(light_neighbours, light_exists);
         grid.fill_inside(light_neighbours);
 
-        // std::cout << grid << std::endl;
-        // grid.DEBUG_valid_grid(light_neighbours);
-
         const size_t middle_index = square_size / 2;
         const auto part1 = grid.get(middle_index, middle_index);
 
-        return {part1, Solve::UNSOLVED};
+        auto location1 = grid.locate(1);
+        auto location2 = grid.locate(2);
+        auto location3 = grid.locate(3);
+        auto location2026 = grid.locate(2026);
+
+        const auto part2 = all_orrientations(location1, location2, location3, location2026, square_size);
+
+        return {part1, {part2.first, part2.second}};
 
     }
 

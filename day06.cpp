@@ -154,7 +154,7 @@ namespace
     {
 
         std::array<light_t, 4> neighbours {};
-        int num_neighbours {};
+        std::size_t num_neighbours {};
 
         [[nodiscard]] bool is_corner() const
         {
@@ -260,6 +260,24 @@ namespace
         std::vector<bool> m_light_has_been_placed {};
         light_t m_id_max;
 
+        [[maybe_unused]] [[nodiscard]] bool has_no_other_neighbour_has_been_placed(
+            const Neighbours& neighbours,
+            const light_t unplaced_neighbour) const
+        {
+            for (size_t i {}; i < neighbours.num_neighbours; i++)
+            {
+                const auto current_neighbour = neighbours.neighbours[i];
+                if (current_neighbour != unplaced_neighbour)
+                {
+                    if (!m_light_has_been_placed[current_neighbour])
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
     public:
 
         explicit Grid(
@@ -272,17 +290,29 @@ namespace
             m_light_has_been_placed.resize(m_id_max + 1);
         }
 
+        [[nodiscard]] [[maybe_unused]] light_t get(
+            const std::size_t y,
+            const std::size_t x) const
+        {
+            assert(y < m_square_size && x < m_square_size);
+            const auto index = y * m_square_size + x;
+            return m_lights[index];
+        }
+
         void insert(
             const std::size_t y,
             const std::size_t x,
             const light_t light)
         {
+            assert(light != 0);
             assert(y < m_square_size && x < m_square_size);
             const auto index = y * m_square_size + x;
             if (const auto existing_light = m_lights[index];
                 existing_light != 0 && existing_light != light)
             {
-                throw std::runtime_error("cannot overwrite light");
+                std::stringstream err {};
+                err << "cannot overwrite light at (" << y << ", " << x <<  "), current value = " << existing_light << ", new value = " << light;
+                throw std::runtime_error(err.str());
             }
             m_lights[index] = light;
             m_light_has_been_placed[light] = true;
@@ -291,24 +321,216 @@ namespace
         void insert_all_neighbours(
             const std::size_t y,
             const std::size_t x,
-            const std::vector<Neighbours>& neighbours)
+            const std::vector<Neighbours>& all_neighbour_sets)
         {
             assert(y < m_square_size && x < m_square_size);
             const auto index = y * m_square_size + x;
             const auto light = m_lights[index];
             assert(light != 0);
             assert(m_light_has_been_placed[light]);
-            if (y == 0 && x == 0)
+            if (y == 0 && x == 0) // top-left corner
             {
                 insert(0, 0, light);
-                assert(neighbours[light].is_corner());
-                insert(0, 1, neighbours[light].neighbours[0]);
-                insert(1, 0, neighbours[light].neighbours[1]);
+                assert(all_neighbour_sets[light].is_corner());
+                insert(0, 1, all_neighbour_sets[light].neighbours[0]);
+                insert(1, 0, all_neighbour_sets[light].neighbours[1]);
+            }
+            else if (y == 0 && x < m_square_size - 1) // top edge
+            {
+                for (std::size_t n_index {}; n_index < all_neighbour_sets[light].num_neighbours; n_index++) {
+                    const auto n = all_neighbour_sets[light].neighbours[n_index];
+                    assert(n != 0);
+                    const auto neighbour_set_of_current_neighbour = all_neighbour_sets[n];
+                    if (neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(1, x, n);
+                    }
+                    if (!m_light_has_been_placed[n] && !neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(0, x + 1, n);
+                    }
+                }
+            }
+            else if (y == 0 && x == m_square_size - 1) // top-right corner
+            {
+                const light_t second_corner = get(0, m_square_size - 1);
+                const light_t below_second_corner = only_unplaced_neighbour(second_corner, all_neighbour_sets);
+                insert(1, m_square_size - 1, below_second_corner);
+            }
+            else if (y > 0 && x == m_square_size - 1 && y < m_square_size - 1) // right edge
+            {
+                for (std::size_t n_index {}; n_index < all_neighbour_sets[light].num_neighbours; n_index++) {
+                    const auto n = all_neighbour_sets[light].neighbours[n_index];
+                    assert(n != 0);
+                    const auto neighbour_set_of_current_neighbour = all_neighbour_sets[n];
+                    if (neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(y, x - 1, n);
+                    }
+                    if (!m_light_has_been_placed[n] && !neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(y + 1, x, n);
+                    }
+                }
+            }
+            else if (y == m_square_size - 1 && x == m_square_size - 1) // bottom-right corner
+            {
+                const light_t third_corner = get(m_square_size - 1, m_square_size - 1);
+                const light_t left_of_third_corner = only_unplaced_neighbour(third_corner, all_neighbour_sets);
+                insert(m_square_size - 1, m_square_size - 2, left_of_third_corner);
+            }
+            else if (y == m_square_size - 1 && x > 0 && x < m_square_size - 1) // bottom edge
+            {
+                for (std::size_t n_index {}; n_index < all_neighbour_sets[light].num_neighbours; n_index++) {
+                    const auto n = all_neighbour_sets[light].neighbours[n_index];
+                    assert(n != 0);
+                    const auto neighbour_set_of_current_neighbour = all_neighbour_sets[n];
+                    if (neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(y - 1, x, n);
+                    }
+                    if (!m_light_has_been_placed[n] && !neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(y, x - 1, n);
+                    }
+                }
+            }
+            else if (y == m_square_size - 1 && x == 0) // bottom-left corner
+            {
+                const light_t fourth_corner = get(y, x);
+                const light_t above_forth_corner = only_unplaced_neighbour(fourth_corner, all_neighbour_sets);
+                insert(y - 1, x, above_forth_corner);
+            }
+            else if (y > 0 && y < m_square_size - 1 && x == 0) // left edge
+            {
+                for (std::size_t n_index {}; n_index < all_neighbour_sets[light].num_neighbours; n_index++) {
+                    const auto n = all_neighbour_sets[light].neighbours[n_index];
+                    assert(n != 0);
+                    const auto neighbour_set_of_current_neighbour = all_neighbour_sets[n];
+                    if (neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(y, x + 1, n);
+                    }
+                    if (!m_light_has_been_placed[n] && !neighbour_set_of_current_neighbour.is_middle())
+                    {
+                        insert(y - 1, x, n);
+                    }
+                }
             }
             else
             {
                 throw std::runtime_error("not implemented"); // TODO
             }
+        }
+
+        friend std::ostream& operator<<(std::ostream& os, const Grid& grid)
+        {
+            for (std::size_t y {}; y < grid.m_square_size; y++)
+            {
+                if (y)
+                {
+                    os << "\n";
+                }
+                for (std::size_t x {}; x < grid.m_square_size; x++)
+                {
+                    if (x)
+                    {
+                        os << " ";
+                    }
+                    const light_t light = grid.get(y, x);
+                    if (light)
+                    {
+                        if (light < 10) os << " ";
+                        if (light < 100) os << " ";
+                        if (light < 1000) os << " ";
+                        os << light;
+                    } else
+                    {
+                        os << "   .";
+                    }
+                }
+            }
+            return os;
+        }
+
+        [[maybe_unused]] [[nodiscard]] bool DEBUG_wire_exists(const light_t light, const light_t neighbour, const std::vector<Neighbours>& all_neighbour_sets)
+        {
+            assert(light != 0);
+            assert(neighbour != 0);
+            for (const auto n: all_neighbour_sets[light].neighbours)
+            {
+                if (neighbour == n)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        [[maybe_unused]] [[nodiscard]] bool DEBUG_are_connected_ore_one_not_placed(const light_t light1, const light_t light2, const std::vector<Neighbours>& all_neighbour_sets) {
+            if (light1 == 0 || light2 == 0)
+            {
+                return true;
+            }
+            return DEBUG_wire_exists(light1, light2, all_neighbour_sets) && DEBUG_wire_exists(light2, light1, all_neighbour_sets);
+        }
+
+        [[maybe_unused]] void DEBUG_valid_grid(const std::vector<Neighbours>& all_neighbour_sets)
+        {
+            std::size_t checks {};
+            std::cout << "validating grid horizontal wires . . ." << std::endl;
+            for (std::size_t y {}; y < m_square_size; y++)
+            {
+                for (std::size_t x1 {}; x1 < m_square_size - 1; x1++)
+                {
+                    const auto x2 = x1 + 1;
+                    const light_t light1 = get(y, x1);
+                    const light_t light2 = get(y, x2);
+                    if (!DEBUG_are_connected_ore_one_not_placed(light1, light2, all_neighbour_sets))
+                    {
+                        throw std::runtime_error("error");
+                    }
+                    if (light1 != 0 && light2 != 0)
+                    {
+                        checks++;
+                        // std::cout << "    validated " << light1 << " ~ " << light2 << std::endl;
+                    }
+                }
+            }
+            for (std::size_t y1 {}; y1 < m_square_size - 1; y1++)
+            {
+                for (std::size_t x {}; x < m_square_size; x++)
+                {
+                    const auto y2 = y1 + 1;
+                    const light_t light1 = get(y1, x);
+                    const light_t light2 = get(y2, x);
+                    if (!DEBUG_are_connected_ore_one_not_placed(light1, light2, all_neighbour_sets))
+                    {
+                        throw std::runtime_error("error");
+                    }
+                    if (light1 != 0 && light2 != 0)
+                    {
+                        checks++;
+                        // std::cout << "    validated " << light1 << " ~ " << light2 << std::endl;
+                    }
+                }
+            }
+            std::cout << "    valid after " << checks << " wired checked!" << std::endl;
+        }
+
+        [[nodiscard]] light_t only_unplaced_neighbour(const light_t light, const std::vector<Neighbours>& all_neighbour_sets) const
+        {
+            const Neighbours& current_light_neighbour_set = all_neighbour_sets[light];
+            for (size_t neighbour_index {}; neighbour_index < current_light_neighbour_set.num_neighbours; neighbour_index++)
+            {
+                const auto& current_neighbour = current_light_neighbour_set.neighbours[neighbour_index];
+                if (!m_light_has_been_placed[current_neighbour])
+                {
+                    assert(has_no_other_neighbour_has_been_placed(current_light_neighbour_set, current_neighbour));
+                    return current_neighbour;
+                }
+            }
+            throw std::runtime_error("unable to find unplaced neighbour");
         }
 
     };
@@ -345,8 +567,46 @@ namespace Day06
         std::cout << "below top-left will be " << light_neighbours[first_corner].neighbours[1] << std::endl;
 
         auto grid = Grid(square_size, id_max);
+
+        // top-left corner
         grid.insert(0, 0, first_corner);
         grid.insert_all_neighbours(0, 0, light_neighbours);
+
+        // top row
+        for (std::size_t x {1}; x < square_size - 1; x++)
+        {
+            grid.insert_all_neighbours(0, x, light_neighbours);
+        }
+
+        // top-right corner
+        grid.insert_all_neighbours(0, square_size - 1, light_neighbours);
+
+        // right column
+        for (std::size_t y {1}; y < square_size - 1; y++)
+        {
+            grid.insert_all_neighbours(y, square_size - 1, light_neighbours);
+        }
+
+        // bottom-right corner
+        grid.insert_all_neighbours(square_size - 1, square_size - 1, light_neighbours);
+
+        // bottom row
+        for (std::size_t x {square_size - 2}; x >= 1; x--)
+        {
+            grid.insert_all_neighbours(square_size - 1, x, light_neighbours);
+        }
+
+        // bottom-left corner
+        grid.insert_all_neighbours(square_size - 1, 0, light_neighbours);
+
+        // left column
+        for (std::size_t y {square_size - 2}; y >= 2; y--)
+        {
+            grid.insert_all_neighbours(y, 0, light_neighbours);
+        }
+
+        std::cout << grid << std::endl;
+        grid.DEBUG_valid_grid(light_neighbours);
 
         return {Solve::UNSOLVED, Solve::UNSOLVED};
 

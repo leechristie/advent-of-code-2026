@@ -258,6 +258,7 @@ namespace
         std::vector<light_t> m_lights {};
         std::size_t m_square_size;
         std::vector<bool> m_light_has_been_placed {};
+        light_t m_id_min;
         light_t m_id_max;
 
         [[maybe_unused]] [[nodiscard]] bool has_no_other_neighbour_has_been_placed(
@@ -282,9 +283,11 @@ namespace
 
         explicit Grid(
             const std::size_t square_size,
+            const light_t id_min,
             const light_t id_max)
         {
             m_square_size = square_size;
+            m_id_min = id_min;
             m_id_max = id_max;
             m_lights.resize(m_square_size * m_square_size);
             m_light_has_been_placed.resize(m_id_max + 1);
@@ -417,13 +420,18 @@ namespace
                     }
                 }
             }
-            else
+            else // center piece !!!assuming build from top
             {
-                throw std::runtime_error("not implemented"); // TODO
+                assert(get(y - 1, x) != 0); // build from top going right
+                assert(get(y, x - 1) != 0); // build from top going right
+                assert(get(y, x + 1) != 0); // build from top going right
+                assert(get(y + 1, x) == 0); // build from top going right
+                const light_t below = only_unplaced_neighbour(light, all_neighbour_sets);
+                insert(y + 1, x, below);
             }
         }
 
-        friend std::ostream& operator<<(std::ostream& os, const Grid& grid)
+        [[maybe_unused]] friend std::ostream& operator<<(std::ostream& os, const Grid& grid)
         {
             for (std::size_t y {}; y < grid.m_square_size; y++)
             {
@@ -493,7 +501,6 @@ namespace
                     if (light1 != 0 && light2 != 0)
                     {
                         checks++;
-                        // std::cout << "    validated " << light1 << " ~ " << light2 << std::endl;
                     }
                 }
             }
@@ -511,7 +518,6 @@ namespace
                     if (light1 != 0 && light2 != 0)
                     {
                         checks++;
-                        // std::cout << "    validated " << light1 << " ~ " << light2 << std::endl;
                     }
                 }
             }
@@ -533,6 +539,60 @@ namespace
             throw std::runtime_error("unable to find unplaced neighbour");
         }
 
+        void construct_frame(const std::vector<Neighbours>& light_neighbours,
+                             const std::vector<bool>& light_exists)
+        {
+
+            // top-left corner
+            const auto first_corner = find_first_corner(light_exists, light_neighbours, m_id_min, m_id_max);
+            insert(0, 0, first_corner);
+            insert_all_neighbours(0, 0, light_neighbours);
+
+            // top row
+            for (std::size_t x {1}; x < m_square_size - 1; x++)
+            {
+                insert_all_neighbours(0, x, light_neighbours);
+            }
+
+            // top-right corner
+            insert_all_neighbours(0, m_square_size - 1, light_neighbours);
+
+            // right column
+            for (std::size_t y {1}; y < m_square_size - 1; y++)
+            {
+                insert_all_neighbours(y, m_square_size - 1, light_neighbours);
+            }
+
+            // bottom-right corner
+            insert_all_neighbours(m_square_size - 1, m_square_size - 1, light_neighbours);
+
+            // bottom row
+            for (std::size_t x {m_square_size - 2}; x >= 1; x--)
+            {
+                insert_all_neighbours(m_square_size - 1, x, light_neighbours);
+            }
+
+            // bottom-left corner
+            insert_all_neighbours(m_square_size - 1, 0, light_neighbours);
+
+            // left column
+            for (std::size_t y {m_square_size - 2}; y >= 2; y--)
+            {
+                insert_all_neighbours(y, 0, light_neighbours);
+            }
+
+        }
+
+        void fill_inside(const std::vector<Neighbours>& light_neighbours)
+        {
+            for (std::size_t y {1}; y <= m_square_size - 4; y++)
+            {
+                for (std::size_t x {2}; x <= m_square_size - 3; x++)
+                {
+                    insert_all_neighbours(y, x, light_neighbours);
+                }
+            }
+        }
     };
 
 }
@@ -548,67 +608,23 @@ namespace Day06
         const auto num_ids = id_unordered_set.size();
         const auto square_size = isqrt(num_ids);
         const auto [id_min, id_max] = find_id_range(id_unordered_set);
-        const auto wire_count = count_instructed_wires(instructions, square_size);
+        [[maybe_unused]] const auto wire_count = count_instructed_wires(instructions, square_size);
         const auto light_exists = generate_light_exists_bool(id_unordered_set, id_max);
         const auto light_neighbours = generate_light_neighbours(instructions, id_max);
-        const auto [num_corner, num_edge, num_middle] = count_num_by_shapes(light_exists, light_neighbours, id_min, id_max, square_size);
+        [[maybe_unused]] const auto [num_corner, num_edge, num_middle]
+        = count_num_by_shapes(light_exists, light_neighbours, id_min, id_max, square_size);
 
-        std::cout << num_ids << " unique IDs" << std::endl;
-        std::cout << "range from " << id_min << " to " << id_max << std::endl;
-        std::cout << "square is size " << square_size << " by " << square_size << std::endl;
-        std::cout << wire_count << " wires" << std::endl;
-        std::cout << num_corner << " corner pieces" << std::endl;
-        std::cout << num_edge << " edge pieces" << std::endl;
-        std::cout << num_middle << " middle pieces" << std::endl;
+        auto grid = Grid(square_size, id_min, id_max);
+        grid.construct_frame(light_neighbours, light_exists);
+        grid.fill_inside(light_neighbours);
 
-        const auto first_corner = find_first_corner(light_exists, light_neighbours, id_min, id_max);
-        std::cout << "top-left corner will be " << first_corner << std::endl;
-        std::cout << "right of top-left will be " << light_neighbours[first_corner].neighbours[0] << std::endl;
-        std::cout << "below top-left will be " << light_neighbours[first_corner].neighbours[1] << std::endl;
+        // std::cout << grid << std::endl;
+        // grid.DEBUG_valid_grid(light_neighbours);
 
-        auto grid = Grid(square_size, id_max);
+        const size_t middle_index = square_size / 2;
+        const auto part1 = grid.get(middle_index, middle_index);
 
-        // top-left corner
-        grid.insert(0, 0, first_corner);
-        grid.insert_all_neighbours(0, 0, light_neighbours);
-
-        // top row
-        for (std::size_t x {1}; x < square_size - 1; x++)
-        {
-            grid.insert_all_neighbours(0, x, light_neighbours);
-        }
-
-        // top-right corner
-        grid.insert_all_neighbours(0, square_size - 1, light_neighbours);
-
-        // right column
-        for (std::size_t y {1}; y < square_size - 1; y++)
-        {
-            grid.insert_all_neighbours(y, square_size - 1, light_neighbours);
-        }
-
-        // bottom-right corner
-        grid.insert_all_neighbours(square_size - 1, square_size - 1, light_neighbours);
-
-        // bottom row
-        for (std::size_t x {square_size - 2}; x >= 1; x--)
-        {
-            grid.insert_all_neighbours(square_size - 1, x, light_neighbours);
-        }
-
-        // bottom-left corner
-        grid.insert_all_neighbours(square_size - 1, 0, light_neighbours);
-
-        // left column
-        for (std::size_t y {square_size - 2}; y >= 2; y--)
-        {
-            grid.insert_all_neighbours(y, 0, light_neighbours);
-        }
-
-        std::cout << grid << std::endl;
-        grid.DEBUG_valid_grid(light_neighbours);
-
-        return {Solve::UNSOLVED, Solve::UNSOLVED};
+        return {part1, Solve::UNSOLVED};
 
     }
 

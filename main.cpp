@@ -38,6 +38,6 @@ int main()
 
     std::cout << std::endl << "Day 6 - Day 6: Obscured Airfield" << std::endl;
     auto input6 = Input::PuzzleInput(6);
-    Day06::solve(input6);
+    Solve::solve(Day06::solve, input6, 603);
 
 }

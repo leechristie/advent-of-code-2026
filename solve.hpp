@@ -15,7 +15,7 @@ namespace Solve
         std::cout << "Part " << part_number << ": " << actual << std::endl;
     }
 
-    inline void print_part(int part_number, std::pair<int, int> actual)
+    inline void print_part(int part_number, const std::pair<int, int>& actual)
     {
         std::cout << "Part " << part_number << ": " << actual.first << "," << actual.second << std::endl;
     }
@@ -24,14 +24,12 @@ namespace Solve
     [[maybe_unused]] void solve(Solver solver, Input::PuzzleInput& input)
     {
         auto [actual1, _] = solver(input);
-        if (actual1 != UNSOLVED)
-        {
-            print_part(1, actual1);
-        }
+        print_part(1, actual1);
+        std::cout << "Part 2: " << std::endl;
     }
 
-    template <typename Solver>
-    [[maybe_unused]] void solve(Solver solver, Input::PuzzleInput& input, [[maybe_unused]] const int expected1)
+    template <typename Solver, typename Part1>
+    [[maybe_unused]] void solve(Solver solver, Input::PuzzleInput& input, [[maybe_unused]] const Part1 expected1)
     {
         auto [actual1, actual2] = solver(input);
         print_part(1, actual1);
@@ -39,10 +37,7 @@ namespace Solve
         {
             throw std::runtime_error("incorrect value for part 1");
         }
-        if (actual2 != UNSOLVED)
-        {
-            print_part(2, actual2);
-        }
+        std::cout << "Part 2: " << std::endl;
         Benchmark::benchmark(solver, input, expected1);
     }
 

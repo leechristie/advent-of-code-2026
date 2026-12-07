@@ -254,46 +254,6 @@ namespace
             }
         }
 
-        bool try_confirm_location_of(const index_t index_index, const int DEPTH)
-        {
-            for (int i = 0; i < DEPTH; i++) std::cout << "    ";
-            std::cout << "try_confirm_location_of(" << index_index << ")" << std::endl;
-            auto& data = m_item_data[index_index];
-            if (data.m_instruction == KNOWN_LOCATION)
-            {
-                return true;
-            }
-            if (data.m_instruction == RELATIVE_TO_ONE_REFERENCE_POINT)
-            {
-                if (!try_confirm_location_of(data.m_reference_point1, DEPTH + 1))
-                {
-                    return false;
-                }
-                const auto& reference_point = m_item_data[data.m_reference_point1];
-                const coordinate_t y = reference_point.m_y + data.m_y;
-                const coordinate_t x = reference_point.m_x + data.m_x;
-                data.m_y = y;
-                data.m_x = x;
-                data.m_instruction = KNOWN_LOCATION;
-                return true;
-            }
-            if (data.m_instruction == BETWEEN_TWO_REFERENCE_POINTS)
-            {
-                if (!try_confirm_location_of(data.m_reference_point1, DEPTH + 1) || ! try_confirm_location_of(data.m_reference_point2, DEPTH + 1)) {
-                    return false;
-                }
-                const auto& reference_point1 = m_item_data[data.m_reference_point1];
-                const auto& reference_point2 = m_item_data[data.m_reference_point2];
-                const coordinate_t y = (reference_point1.m_y + reference_point2.m_y) / 2;
-                const coordinate_t x = (reference_point1.m_x + reference_point2.m_x) / 2;
-                data.m_y = y;
-                data.m_x = x;
-                data.m_instruction = KNOWN_LOCATION;
-                return true;
-            }
-            return false;
-        }
-
         void confirm_location_of(const index_t index_index)
         {
             auto& data = m_item_data[index_index];

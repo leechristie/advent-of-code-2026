@@ -11,8 +11,7 @@ namespace
     class Instructions
     {
 
-        std::unordered_map<std::string, int> id_lookup {};
-        std::size_t num_ids {};
+        std::unordered_map<std::string, std::size_t> m_id_lookup;
 
     public:
 
@@ -27,8 +26,7 @@ namespace
             std::cout << "The current item is \"" << label << "\"" << std::endl;
             std::cout << std::endl;
 
-            id_lookup[label] = num_ids;
-            ++num_ids;
+            m_id_lookup.try_emplace(label, m_id_lookup.size());
 
         }
 
@@ -39,6 +37,11 @@ namespace
                  line = input.next_line())
             {
                 parse_line(line.value());
+            }
+            std::cout << std::endl;
+            for (const auto& entry: m_id_lookup)
+            {
+                std::cout << entry.first << ": " << entry.second << std::endl;
             }
         }
 

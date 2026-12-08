@@ -16,41 +16,98 @@
 namespace
 {
 
-    std::string expand_string(const char * seed, const std::size_t start, const std::size_t length)
+    [[maybe_unused]] std::uint64_t triangle(const std::uint64_t x)
+    {
+        return x * (x + 1) / 2;
+    }
+
+    // solves floor((sqrt(8 * y + 1) - 1) / 2)
+    [[maybe_unused]] std::uint64_t i_triangle_root(const std::uint64_t y)
+    {
+        if (y == 0)
+        {
+            return 0;
+        }
+        std::uint64_t previous_x = 1;
+        std::uint64_t x = 1;
+        while (triangle(x) < y)
+        {
+            x *= 2;
+            assert(previous_x * 2 == x);
+            assert(triangle(x) > triangle(previous_x));
+            previous_x = x;
+        }
+        if (triangle(x) == y)
+        {
+            return x;
+        }
+        std::uint64_t lower = x / 2;
+        std::uint64_t bound = x;
+        assert(lower < bound);
+        assert(triangle(lower) < triangle(bound));
+        if (lower + 1 == bound)
+        {
+            return lower;
+        }
+        assert(lower + 1 < bound);
+        assert(triangle(lower) < y);
+        assert(triangle(bound) > y);
+        std::uint64_t mid = std::midpoint(lower, bound);
+        assert(lower < mid && mid < bound);
+        while (lower + 1 < bound)
+        {
+            if (triangle(mid) == y)
+            {
+                return mid;
+            }
+            if (triangle(mid) < y)
+            {
+                lower = mid;
+            } else
+            {
+                assert(triangle(mid) > y);
+                bound = mid;
+            }
+            mid = std::midpoint(lower, bound);
+        }
+        assert(lower + 1 == bound);
+        return lower;
+    }
+
+    char password_character_at_index(const std::string& seed, const std::uint64_t index)
     {
 
-        std::string expanded = std::string(seed);
-
-        expanded += expanded[0];
-
-        std::size_t copy_size = 2;
-        std::size_t copy_from_begin = 1;
-
-        while (true)
+        const std::uint64_t seed_length = seed.size();
+        if (index < seed_length)
         {
-            for (std::size_t i = (copy_from_begin + copy_size) - 1; i >= copy_from_begin; i--)
-            {
-                expanded += expanded[i];
-                if (expanded.size() >= start + length - 1)
-                {
-                    return expanded;
-                }
-            }
-            copy_size++;
-            copy_from_begin++;
+            return seed[index];
         }
+
+        std::uint64_t triangle_index = index - seed_length;
+        std::uint64_t which_block_copy = i_triangle_root(triangle_index);
+        std::uint64_t length_of_block_copy = which_block_copy + 1;
+        std::uint64_t index_within_the_block_copy = triangle_index - triangle(which_block_copy);
+        std::uint64_t start_index_of_block_copy = which_block_copy;
+        std::uint64_t bound_index_of_block_copy = start_index_of_block_copy + length_of_block_copy;
+        std::uint64_t how_many_to_count_back_from_bound = index_within_the_block_copy + 1;
+        std::uint64_t final_index_in_string_to_copy = bound_index_of_block_copy - how_many_to_count_back_from_bound;
+
+        return password_character_at_index(seed, final_index_in_string_to_copy);
 
     }
 
-    void part1(const char * seed, const std::size_t start, const std::size_t length)
+    std::string find_password(
+        const std::string& seed,
+        const std::uint64_t password_start,
+        const std::uint64_t password_length)
     {
-
-        std::string expanded = expand_string(seed, start, length);
-
-        std::string part1 = expanded.substr(expanded.length() - length, expanded.length());
-
-        std::cout << "Part 1: " << part1 << std::endl;
-
+        std::string password {};
+        const std::uint64_t password_start_index = password_start - 1;
+        for (std::size_t i = password_start_index; i < password_start_index + password_length; i++)
+        {
+            password += password_character_at_index(seed, i);
+        }
+        return password;
     }
 
 }
@@ -88,15 +145,13 @@ int main()
     // auto input7 = Input::PuzzleInput(7);
     // Solve::solve(Day07::solve, input7, std::pair{14174, 16656});
 
-    std::cout << std::endl << "Day 8 - Word Pass" << std::endl;
-    part1("abcde", 60, 8);
-    part1("vpfbcgqd", 1400, 16); // CORRECT: "dqgcpfcbfqgcbvdq"
+    // std::cout << std::endl << "Day 8 - Word Pass" << std::endl;
+    // part1("abcde", 60 - 1, 8);
+    // part1("vpfbcgqd", 1400 - 1, 16); // CORRECT: "dqgcpfcbfqgcbvdq"
+    // std::cout << std::endl;
 
-    std::cout << "uint64_t max: " << std::numeric_limits<std::uint64_t>::max() << std::endl;
-    std::cout << "y =            1000000000000001400" << std::endl;
-    std::cout << "8y + 1 =       8000000000000011201" << std::endl;
-    std::cout << "sqrt(8y + 1) =         ~2828427124.746" << std::endl;
-    std::cout << "rnd up, sq =   " << (2828427125 * 2828427125) << std::endl;
-    std::cout << "rnd down, sq = " << (2828427124 * 2828427124) << std::endl;
+    std::cout << "Example: " << find_password("abcde", 60, 8) << std::endl;
+    std::cout << "Part 1: " << find_password("vpfbcgqd", 1400, 16) << std::endl;
+    std::cout << "Part 2: " << find_password("vpfbcgqd", 100000000000000 + 1400, 16) << std::endl;
 
 }

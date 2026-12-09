@@ -70,6 +70,33 @@ namespace Grid2D
             m_data.resize(height * width);
         }
 
+        Grid(const Input::PuzzleInput& input)
+        {
+            const auto file_size = input.size();
+            const auto view = input.view();
+            std::size_t width{};
+            while (view[width] != '\n') { width++; }
+            const std::size_t height = file_size / (width + 1);
+            m_height = height;
+            m_width = width;
+            m_data = std::vector<Type>{};
+            m_data.resize(height * width);
+            std::size_t y{};
+            std::size_t x{};
+            for (std::size_t i{}; i < file_size; i++)
+            {
+                if (view[i] == '\n')
+                {
+                    x = 0;
+                    y++;
+                } else
+                {
+                    m_data[y * width + x] = static_cast<Type>(view[i]);
+                    x++;
+                }
+            }
+        }
+
         Grid(const Input::PuzzleInput& input, const std::string_view& pattern)
         {
             const auto file_size = input.size();

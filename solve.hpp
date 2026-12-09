@@ -15,6 +15,11 @@ namespace Solve
         std::cout << "Part " << part_number << ": " << actual << std::endl;
     }
 
+    inline void print_part(int part_number, std::uint64_t actual)
+    {
+        std::cout << "Part " << part_number << ": " << actual << std::endl;
+    }
+
     inline void print_part(int part_number, const std::string& actual)
     {
         std::cout << "Part " << part_number << ": " << actual << std::endl;

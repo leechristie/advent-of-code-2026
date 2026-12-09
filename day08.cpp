@@ -26,7 +26,6 @@ namespace
         while (triangle(x) < y)
         {
             x *= 2;
-            assert(previous_x * 2 == x);
         }
         if (triangle(x) == y)
         {

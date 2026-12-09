@@ -16,7 +16,7 @@ My challenge this year was to solve puzzle only using C++ to practice the langua
 | [Day 6: Obscured Airfield](https://github.com/leechristie/advent-of-code-2026/blob/main/day06.cpp) | ⭐️ | ⭐️ | 80 μs |
 | [Day 7: Lava Flows](https://github.com/leechristie/advent-of-code-2026/blob/main/day07.cpp) | ⭐️ |  | ❌ |
 | [Day 8: Word Pass](https://github.com/leechristie/advent-of-code-2026/blob/main/day08.cpp)| ⭐️ | ⭐️ |2.4 μs |
-| Day 9 | | | ❌ |
+| [Day 9: Peaceful Parlor](https://github.com/leechristie/advent-of-code-2026/blob/main/day09.cpp) | ⭐️ | | ❌ |
 | Day 10 | | | ❌ |
 | Day 11 | | | ❌ |
 | Day 12 | | | ❌ |

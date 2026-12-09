@@ -24,4 +24,6 @@ add_executable(advent_of_code_2026 main.cpp
         day07.cpp
         day07.hpp
         day08.cpp
-        day08.hpp)
+        day08.hpp
+        Day09.cpp
+        Day09.hpp)

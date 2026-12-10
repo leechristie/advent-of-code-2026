@@ -10,11 +10,6 @@ namespace Solve
 
     [[maybe_unused]] constexpr int UNSOLVED = -1;
 
-    inline void print_part(int part_number, int actual)
-    {
-        std::cout << "Part " << part_number << ": " << actual << std::endl;
-    }
-
     inline void print_part(int part_number, std::uint64_t actual)
     {
         std::cout << "Part " << part_number << ": " << actual << std::endl;

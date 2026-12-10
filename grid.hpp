@@ -62,6 +62,59 @@ namespace Grid2D
             return at(static_cast<std::size_t>(y), static_cast<std::size_t>(x));
         }
 
+        template <typename ToType>
+        Grid<ToType> convert() const
+        {
+            auto result = Grid<ToType>(m_height, m_width);
+            for (std::size_t y {}; y < m_height; y++)
+            {
+                for (std::size_t x {}; x < m_width; x++)
+                {
+                    result.set(y, x, static_cast<ToType>(at(y, x)));
+                }
+            }
+            return result;
+        }
+
+        template <typename ToType>
+        Grid<ToType> convert(const std::vector<Type>& lookup) const
+        {
+            auto result = Grid<ToType>(m_height, m_width);
+            for (std::size_t y {}; y < m_height; y++)
+            {
+                for (std::size_t x {}; x < m_width; x++)
+                {
+                    Type old_value = at(y, x);
+                    ToType new_value {};
+                    for (std::size_t i {}; i < lookup.size(); i++)
+                    {
+                        if (lookup[i] == old_value)
+                        {
+                            new_value = static_cast<ToType>(i);
+                        }
+                    }
+                    result.set(y, x, new_value);
+                }
+            }
+            return result;
+        }
+
+        std::vector<std::pair<std::size_t, std::size_t>> locations_of(const Type& needle) const
+        {
+            std::vector<std::pair<std::size_t, std::size_t>> result {};
+            for (std::size_t y {}; y < m_height; y++)
+            {
+                for (std::size_t x {}; x < m_width; x++)
+                {
+                    if (at(y, x) == needle)
+                    {
+                        result.emplace_back(y, x);
+                    }
+                }
+            }
+            return result;
+        }
+
         Grid(const std::size_t height, const std::size_t width)
         {
             m_height = height;
@@ -70,10 +123,43 @@ namespace Grid2D
             m_data.resize(height * width);
         }
 
+        Grid(const std::size_t height, const std::size_t width, const Type fill)
+        {
+            m_height = height;
+            m_width = width;
+            m_data = std::vector<Type>(height * width, fill);
+        }
+
         Grid(const Input::PuzzleInput& input)
         {
             const auto file_size = input.size();
             const auto view = input.view();
+            std::size_t width{};
+            while (view[width] != '\n') { width++; }
+            const std::size_t height = file_size / (width + 1);
+            m_height = height;
+            m_width = width;
+            m_data = std::vector<Type>{};
+            m_data.resize(height * width);
+            std::size_t y{};
+            std::size_t x{};
+            for (std::size_t i{}; i < file_size; i++)
+            {
+                if (view[i] == '\n')
+                {
+                    x = 0;
+                    y++;
+                } else
+                {
+                    m_data[y * width + x] = static_cast<Type>(view[i]);
+                    x++;
+                }
+            }
+        }
+
+        Grid(const std::string_view& view)
+        {
+            const auto file_size = view.size();
             std::size_t width{};
             while (view[width] != '\n') { width++; }
             const std::size_t height = file_size / (width + 1);

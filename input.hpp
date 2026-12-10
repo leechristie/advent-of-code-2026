@@ -132,6 +132,27 @@ namespace Input
             return rv;
         }
 
+        [[nodiscard]] std::optional<std::string_view> next_blank()
+        {
+            const auto begin = m_iter;
+            while (m_iter < m_input.cend())
+            {
+                if (*m_iter == '\n')
+                {
+                    ++m_iter;
+                    if (m_iter == m_input.cend() || *m_iter == '\n')
+                    {
+                        const auto end = m_iter;
+                        ++m_iter;
+                        return std::string_view(begin, end);
+                    }
+                    --m_iter;
+                }
+                ++m_iter;
+            }
+            return std::nullopt;
+        }
+
     };
 
 }

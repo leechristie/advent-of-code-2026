@@ -1,0 +1,218 @@
+#include "day11.hpp"
+
+#include <utility>
+#include <vector>
+
+#include "input.hpp"
+#include "solve.hpp"
+
+namespace
+{
+
+    enum ConditionOperator : std::uint8_t
+    {
+        NO_CONDITION,
+        GREATER_THAN,
+        LESS_THAN
+    };
+
+    class Instruction
+    {
+
+        bool m_negate_accumulator;
+        std::int64_t m_arithmetic_operand;
+        ConditionOperator m_condition_operator;
+        std::int64_t m_condition_operand;
+
+    public:
+
+        Instruction(const std::string_view& line)
+        {
+            auto iter = line.begin();
+            assert(iter[0] == 'a');
+            assert(iter[1] == 'c');
+            assert(iter[2] == 'c');
+            assert(iter[3] == ' ');
+            assert(iter[4] == '=');
+            assert(iter[5] == ' ');
+            iter += 6;
+            if (*iter == 'a')
+            {
+                assert(iter[1] == 'c');
+                assert(iter[2] == 'c');
+                assert(iter[3] == ' ');
+                assert(iter[4] == '+');
+                assert(iter[5] == ' ');
+                iter += 6;
+                const bool negative = *iter == '-';
+                if (negative)
+                {
+                    iter++;
+                }
+                std::int64_t arithmetic_operand = 0;
+                while (iter != line.end() && *iter != ' ')
+                {
+                    assert('0' <= *iter && *iter <= '9');
+                    arithmetic_operand *= 10;
+                    arithmetic_operand += (*iter - '0');
+                    ++iter;
+                }
+                if (negative)
+                {
+                    arithmetic_operand = -arithmetic_operand;
+                }
+                m_negate_accumulator = false;
+                m_arithmetic_operand = arithmetic_operand;
+            }
+            else
+            {
+                assert(*iter == '-' || ('0' <= *iter && '0' <= *iter));
+                const bool negative = *iter == '-';
+                if (negative)
+                {
+                    iter++;
+                }
+                std::int64_t arithmetic_operand = 0;
+                while (iter != line.end() && *iter != ' ')
+                {
+                    assert('0' <= *iter && *iter <= '9');
+                    arithmetic_operand *= 10;
+                    arithmetic_operand += (*iter - '0');
+                    ++iter;
+                }
+                if (negative)
+                {
+                    arithmetic_operand = -arithmetic_operand;
+                }
+                assert(iter[0] == ' ');
+                assert(iter[1] == '-');
+                assert(iter[2] == ' ');
+                assert(iter[3] == 'a');
+                assert(iter[4] == 'c');
+                assert(iter[5] == 'c');
+                iter += 6;
+                m_negate_accumulator = true;
+                m_arithmetic_operand = arithmetic_operand;
+            }
+            if (iter < line.end())
+            {
+                assert(iter[0] == ' ');
+                assert(iter[1] == 'i');
+                assert(iter[2] == 'f');
+                assert(iter[3] == ' ');
+                assert(iter[4] == 'a');
+                assert(iter[5] == 'c');
+                assert(iter[6] == 'c');
+                assert(iter[7] == ' ');
+                iter += 8;
+                if (*iter == '>')
+                {
+                    assert(iter[1] == ' ');
+                    iter += 2;
+                    m_condition_operator = GREATER_THAN;
+                } else
+                {
+                    assert(iter[0] == '<');
+                    assert(iter[1] == ' ');
+                    iter += 2;
+                    m_condition_operator = LESS_THAN;
+                }
+                assert(*iter == '-' || ('0' <= *iter && '0' <= *iter));
+                const bool negative = *iter == '-';
+                if (negative)
+                {
+                    iter++;
+                }
+                std::int64_t condition_operand = 0;
+                while (iter != line.end() && *iter != ' ')
+                {
+                    assert('0' <= *iter && *iter <= '9');
+                    condition_operand *= 10;
+                    condition_operand += (*iter - '0');
+                    ++iter;
+                }
+                if (negative)
+                {
+                    condition_operand = -condition_operand;
+                }
+                m_condition_operand = condition_operand;
+            } else
+            {
+                m_condition_operator = NO_CONDITION;
+                m_condition_operand = 0;
+            }
+            assert(iter == line.end());
+        }
+
+        void apply(std::int64_t& acc) const
+        {
+            if (m_condition_operator == GREATER_THAN)
+            {
+                if (acc <= m_condition_operand)
+                {
+                    return;
+                }
+            } else if (m_condition_operator == LESS_THAN)
+            {
+                if (acc >= m_condition_operand)
+                {
+                    return;
+                }
+            } else
+            {
+                assert(m_condition_operator == NO_CONDITION);
+            }
+            if (m_negate_accumulator)
+            {
+                acc = m_arithmetic_operand - acc;
+            } else
+            {
+                acc += m_arithmetic_operand;
+            }
+        }
+
+    };
+
+    class Program
+    {
+
+        std::vector<Instruction> instructions;
+
+    public:
+
+        explicit Program(Input::PuzzleInput& input)
+        {
+            for (auto line = input.next_line(); line.has_value(); line = input.next_line())
+            {
+                instructions.emplace_back(line.value());
+            }
+        }
+
+        void apply(std::int64_t& acc) const
+        {
+            for (const auto& instruction: instructions)
+            {
+                instruction.apply(acc);
+            }
+        }
+
+    };
+
+}
+
+namespace Day11
+{
+
+    std::pair<std::int64_t, int> solve(Input::PuzzleInput& input)
+    {
+
+        const auto program = Program(input);
+
+        std::int64_t part1 = 2026;
+        program.apply(part1);
+
+        return {part1, Solve::UNSOLVED};
+
+    }
+
+}

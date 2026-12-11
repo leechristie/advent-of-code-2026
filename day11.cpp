@@ -1,5 +1,6 @@
 #include "day11.hpp"
 
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -144,7 +145,7 @@ namespace
             assert(iter == line.end());
         }
 
-        void apply(std::int64_t& acc) const
+        void forward(std::int64_t& acc) const
         {
             if (m_condition_operator == GREATER_THAN)
             {
@@ -171,12 +172,74 @@ namespace
             }
         }
 
+        void backward(const std::unordered_set<std::int64_t>& outputs,
+                      [[maybe_unused]] std::unordered_set<std::int64_t>& inputs) const
+        {
+            for (const auto& y: outputs)
+            {
+                if (m_negate_accumulator)
+                {
+                    if (m_condition_operator == LESS_THAN)
+                    {
+                        if (y >= m_condition_operand)
+                        {
+                            inputs.insert(y);
+                        }
+                        if (y > m_arithmetic_operand - m_condition_operand)
+                        {
+                            inputs.insert(m_arithmetic_operand - y);
+                        }
+                    } else if (m_condition_operator == GREATER_THAN)
+                    {
+                        if (y <= m_condition_operand)
+                        {
+                            inputs.insert(y);
+                        }
+                        if (y < m_arithmetic_operand - m_condition_operand)
+                        {
+                            inputs.insert(m_arithmetic_operand - y);
+                        }
+                    } else
+                    {
+                        assert(m_condition_operator == NO_CONDITION);
+                        inputs.insert(m_arithmetic_operand - y);
+                    }
+                } else
+                {
+                    if (m_condition_operator == LESS_THAN)
+                    {
+                        if (y >= m_condition_operand)
+                        {
+                            inputs.insert(y);
+                        }
+                        if (y < m_condition_operand + m_arithmetic_operand)
+                        {
+                            inputs.insert(y - m_arithmetic_operand);
+                        }
+                    } else if (m_condition_operator == GREATER_THAN)
+                    {
+                        if (y <= m_condition_operand)
+                        {
+                            inputs.insert(y);
+                        }
+                        if (y > m_condition_operand + m_arithmetic_operand)
+                        {
+                            inputs.insert(y - m_arithmetic_operand);
+                        }
+                    } else
+                    {
+                        assert(m_condition_operator == NO_CONDITION);
+                        inputs.insert(y - m_arithmetic_operand);
+                    }
+                }
+            }
+        }
     };
 
     class Program
     {
 
-        std::vector<Instruction> instructions;
+        std::vector<Instruction> m_instructions;
 
     public:
 
@@ -184,15 +247,16 @@ namespace
         {
             for (auto line = input.next_line(); line.has_value(); line = input.next_line())
             {
-                instructions.emplace_back(line.value());
+                m_instructions.emplace_back(line.value());
             }
         }
 
-        void apply(std::int64_t& acc) const
+        [[nodiscard]] std::int64_t forward(const std::int64_t input) const
         {
-            for (const auto& instruction: instructions)
+            std::int64_t acc = input;
+            for (const auto& instruction: m_instructions)
             {
-                instruction.apply(acc);
+                instruction.forward(acc);
             }
         }
 
@@ -208,10 +272,14 @@ namespace Day11
 
         const auto program = Program(input);
 
-        std::int64_t part1 = 2026;
-        program.apply(part1);
+        std::int64_t part1 = program.forward(2026);
 
-        return {part1, Solve::UNSOLVED};
+        std::int64_t part2 = static_cast<std::int64_t>(program.backward(2026).size());
+
+        std::cout << "Part 1: " << part1 << std::endl;
+        std::cout << "Part 2: " << part2 << std::endl;
+
+        return {part1, part2};
 
     }
 

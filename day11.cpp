@@ -258,6 +258,32 @@ namespace
             {
                 instruction.forward(acc);
             }
+            return acc;
+        }
+
+        [[nodiscard]] std::unordered_set<std::int64_t> backward(const std::int64_t output) const
+        {
+            std::unordered_set<std::int64_t> result {};
+            std::unordered_set<std::int64_t> current {};
+            if (m_instructions.empty())
+            {
+                result.insert(output);
+            } else
+            {
+                current.insert(output);
+                assert(m_instructions.size() <= static_cast<std::size_t>(std::numeric_limits<int>::max()));
+                for (int i = static_cast<int>(m_instructions.size()) - 1; i >= 0; i--)
+                {
+                    m_instructions[i].backward(current, result);
+                    std::cout << "processed layer id " << i << ", inputs = " << result.size() << std::endl;
+                    if (i != 0)
+                    {
+                        std::swap(current, result);
+                        result.clear();
+                    }
+                }
+            }
+            return result;
         }
 
     };
